@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Nechako · Literature review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5ef;
+        color: #172f33;
+        font:
+          15px/1.48 system-ui,
+          sans-serif;
+      }
+      header {
+        background: #123e43;
+        color: #fcfff9;
+        padding: 24px 4vw 21px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 34px/1.15 Georgia,
+          serif;
+      }
+      h2 {
+        font-size: 26px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      small,
+      .sub {
+        font-size: 13px;
+        color: #53686a;
+      }
+      .maker {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #a5e0cf;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #b8ccc8;
+        border-radius: 6px;
+        background: white;
+        padding: 9px 12px;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #197565;
+        background: #ecf8f2;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #d09a39;
+        outline-offset: 2px;
+      }
+      button.main {
+        color: white;
+        background: #126757;
+        border-color: #126757;
+      }
+      header button {
+        color: #ecfff6;
+        background: #1c4f53;
+        border-color: #62918c;
+      }
+      header button:hover {
+        color: white;
+        background: #296966;
+      }
+      header button.main {
+        color: #073c36;
+        background: #b6edcc;
+        border-color: #b6edcc;
+      }
+      main {
+        margin: auto;
+        padding: 20px 4vw 28px;
+        max-width: 1660px;
+      }
+      #links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: #08685d;
+        text-underline-offset: 3px;
+      }
+      a,
+      button,
+      small,
+      p,
+      h2,
+      span {
+        overflow-wrap: anywhere;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .controls > * {
+        font-size: 14px;
+      }
+      .summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0 0 14px;
+        flex-wrap: wrap;
+      }
+      .summary strong {
+        font-size: 17px;
+      }
+      #collections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+        gap: 8px;
+        margin-bottom: 13px;
+      }
+      #collections button {
+        text-align: left;
+        border: 1px solid #c9d6cf;
+        background: #fffefa;
+        padding: 10px 13px;
+        font-size: 13px;
+      }
+      #collections b {
+        display: block;
+        font-size: 23px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      #collections button[aria-pressed="true"] {
+        background: #d8efe4;
+        border-color: #197565;
+        box-shadow: inset 0 -3px #197565;
+        color: #114a44;
+      }
+      .tools {
+        margin-bottom: 14px;
+      }
+      .tools input {
+        flex: 1;
+        min-width: 180px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(290px, 39%) 1fr;
+        gap: 15px;
+        align-items: start;
+      }
+      #queue,
+      article,
+      details {
+        background: #fffefa;
+        border: 1px solid #d5dfd9;
+        border-radius: 9px;
+      }
+      #queue {
+        max-height: 71vh;
+        overflow: auto;
+      }
+      #queue button {
+        display: block;
+        border: 0;
+        width: 100%;
+        border-radius: 0;
+        background: transparent;
+        text-align: left;
+        border-bottom: 1px solid #dee4df;
+        padding: 15px 18px;
+        line-height: 1.35;
+        font-size: 14px;
+      }
+      #queue button:first-child {
+        border-radius: 8px 8px 0 0;
+      }
+      #queue button[aria-current="true"] {
+        background: #e4f2ec;
+        box-shadow: inset 4px 0 #187267;
+      }
+      #queue button:hover {
+        background: #eaf5f0;
+      }
+      #queue small {
+        display: block;
+        margin-bottom: 5px;
+      }
+      .empty {
+        padding: 24px;
+      }
+      article {
+        padding: 24px 28px;
+      }
+      .label {
+        display: block;
+        color: #166156;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      #metadata,
+      #links,
+      #voices {
+        margin-top: 12px;
+      }
+      .strip {
+        background: #f0f5ee;
+        border-left: 3px solid #709587;
+        padding: 12px 16px;
+        font-size: 14px;
+        margin: 16px 0 12px;
+      }
+      .warn {
+        font-size: 14px;
+        color: #824620;
+        margin-top: 8px;
+      }
+      #note {
+        font-size: 14px;
+      }
+      .rule {
+        border-top: 1px solid #d7e2dc;
+        margin: 18px 0 14px;
+        padding-top: 14px;
+      }
+      #form input,
+      #form select {
+        flex: 1;
+      }
+      textarea {
+        width: 100%;
+        height: 66px;
+        margin: 10px 0 5px;
+        display: block;
+      }
+      #legend {
+        margin: 12px 0;
+        color: #485e5f;
+      }
+      #msg {
+        font-size: 14px;
+        font-weight: 600;
+        color: #7a4310;
+        margin: 10px 0;
+      }
+      #msg:empty {
+        margin: 0;
+      }
+      details {
+        padding: 12px 18px;
+        margin-top: 16px;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 9px 0;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      footer {
+        padding: 12px 0;
+      }
+      .flag {
+        color: #794112;
+      }
+      @media (max-width: 830px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        #queue {
+          max-height: 27vh;
+        }
+        article {
+          padding: 18px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        h2 {
+          font-size: 23px;
+        }
+        .tools select {
+          max-width: 100%;
+        }
+        #collections {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        #collections button {
+          padding: 7px;
+          font-size: 12px;
+        }
+        #collections b {
+          font-size: 19px;
+        }
+        #form input,
+        #form select {
+          min-width: 150px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #cloud,
+      #audit,
+      #intro {
+        margin: 0 0 16px;
+      }
+      #cloud label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      #cloud p,
+      #audit p {
+        font-size: 14px;
+      }
+      #cloud input[type="checkbox"] {
+        accent-color: #126757;
+      }
+      #intro {
+        padding: 24px;
+        background: #e1eee5;
+        border-radius: 9px;
+      }
+      #intro p {
+        max-width: 72ch;
+        margin: 10px 0 18px;
+      }
+      #historyStatus {
+        font-weight: 600;
+      }
+      #nav a {
+        font-size: 13px;
+      }
+      #nav {
+        margin-top: 12px;
+      }
+      #providerStatus {
+        font-size: 13px;
+        margin: 4px 0 10px;
+      }
+      #study {
+        margin: 0 0 16px;
+        border-left: 4px solid #227a69;
+      }
+      #study .controls {
+        margin-top: 12px;
+      }
+      #study summary {
+        color: #134841;
+      }
+      #studyGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin: 16px 0;
+      }
+      #studyGrid > div {
+        min-width: 0;
+      }
+      #trend {
+        display: flex;
+        align-items: end;
+        gap: 1px;
+        height: 85px;
+        border-bottom: 1px solid #83a89f;
+        margin: 12px 0 4px;
+      }
+      #trend span {
+        flex: 1;
+        min-width: 1px;
+        background: #248273;
+      }
+      #trend .diff {
+        background: #bb6b26;
+      }
+      #axis {
+        display: flex;
+        justify-content: space-between;
+        font-variant-numeric: tabular-nums;
+      }
+      #profiling {
+        margin: 0 0 10px;
+        background: #f4f7f3;
+      }
+      #profiling label {
+        display: block;
+        margin-top: 10px;
+      }
+      #profiling input,
+      #profiling select {
+        display: block;
+        width: 100%;
+        margin-top: 3px;
+      }
+      @media (max-width: 790px) {
+        #studyGrid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="maker">
+          Nechako Watershed &nbsp; / &nbsp; Research portal
+        </div>
+        <h1>Saturation search review</h1>
+      </div>
+      <div class="controls">
+        <button id="load">Load search</button
+        ><button id="restore">Load decisions</button
+        ><button id="backup" class="main">Save decisions</button>
+      </div>
+    </header>
+    <main>
+      <details id="cloud" hidden>
+        <summary>Run database searches</summary>
+        <p>
+          Choose sources and a publication window. OpenAlex and Crossref apply
+          the selected dates. Web of Science Starter and Scopus search whole
+          publication years. The Starter regional filter uses Topic or
+          Organization.
+        </p>
+        <div id="options" class="controls"></div>
+        <div id="providerStatus"></div>
+        <div class="controls">
+          <label>From <input id="start" type="date" /></label>
+          <label>Through <input id="end" type="date" /></label>
+          <button class="main" id="runNow">Run and deduplicate</button
+          ><button id="reload" hidden>Open completed run</button>
+        </div>
+        <p role="status" id="progress"></p>
+      </details>
+      <details id="study">
+        <summary>
+          Published method and library checks · Parkes et al. (2024)
+        </summary>
+        <div id="studyGrid">
+          <div>
+            <b>Annual publications in the historical archive</b>
+            <div id="trend" aria-hidden="true"></div>
+            <div class="sub" id="axis">
+              <span>1950</span><span>1975</span><span>2000</span
+              ><span>2023</span>
+            </div>
+            <p id="annualNote"></p>
+            <p class="sub" id="difference"></p>
+            <button id="getYears">Download annual comparison</button>
+          </div>
+          <div>
+            <b>Check for work the database searches missed</b>
+            <p>
+              The team combined place searches with publications known to
+              researchers. Check citations and local suggestions separately.
+              Review new terms before changing the search.
+            </p>
+            <p id="publicCheck" class="sub"></p>
+            <div class="controls">
+              <button id="citations" hidden>Review cited sources</button>
+              <button id="changes" hidden>Check public additions</button>
+            </div>
+            <p class="sub">
+              A citation or Zotero entry alone does not establish eligibility.
+              Library checks use a dated snapshot.
+            </p>
+          </div>
+        </div>
+        <div class="controls">
+          <a
+            href="https://doi.org/10.1371/journal.pwat.0000263"
+            target="_blank"
+            rel="noreferrer"
+            >PLOS Water paper</a
+          >
+          <a
+            href="https://doi.org/10.1371/journal.pwat.0000263.s003"
+            target="_blank"
+            rel="noreferrer"
+            >Figure 5e data</a
+          >
+          <a
+            href="https://www.zotero.org/groups/5510344/nechako_watershed_saturation_search_public/library"
+            target="_blank"
+            rel="noreferrer"
+            >Public Zotero library</a
+          >
+          <a
+            href="https://nechakowatershed-portal.ca/"
+            target="_blank"
+            rel="noreferrer"
+            >Watershed portal</a
+          >
+          <button id="included">Export included metadata</button>
+        </div>
+      </details>
+      <section id="intro" hidden>
+        <h2>Compare a new search with your library</h2>
+        <p>
+          Select research exports together to check for duplicate records and
+          earlier decisions. You can start with RIS, CSV, TSV or JSON files. The
+          766 archived references are already available for comparison.
+        </p>
+        <div class="controls">
+          <button class="main" id="choose">Choose search files</button
+          ><button id="example">Try five sample records</button>
+        </div>
+      </section>
+      <div class="controls">
+        <div id="historyStatus" class="sub" role="status"></div>
+        <button id="historyView" hidden aria-pressed="false">
+          Review saved decisions
+        </button>
+      </div>
+      <div id="audit" class="sub" hidden></div>
+      <input
+        hidden
+        id="file"
+        type="file"
+        multiple
+        accept=".ris,.csv,.tsv,.json,.txt"
+      />
+      <input hidden id="ledger" type="file" accept=".json,.csv,.tsv" />
+      <div class="summary">
+        <strong id="heading"></strong><span class="sub" id="run"></span>
+      </div>
+      <div class="controls" id="lenses" style="margin-bottom: 12px" hidden>
+        <label for="source">Review by source</label
+        ><select id="source" aria-label="Choose database"></select>
+        <span id="remaining" class="sub"></span>
+      </div>
+      <div id="collections" aria-label="Review queues"></div>
+      <div class="controls tools">
+        <input
+          id="filter"
+          type="search"
+          aria-label="Search this queue"
+          placeholder="Search titles, places, authors or DOI"
+        />
+        <select id="years" aria-label="Filter by publication year"></select>
+        <button id="export">Export view as CSV</button
+        ><button id="pilot" hidden>Return to latest run</button>
+      </div>
+      <p id="legend" class="sub"></p>
+      <p id="historyHelp" class="sub" hidden>
+        All batches in the loaded history. Full-text requests and reopened
+        records stay here even if the latest search missed them.
+      </p>
+      <div id="msg" role="status"></div>
+      <div class="workspace">
+        <div>
+          <div class="summary sub">
+            <span id="shown"></span>
+            <div class="controls">
+              <button id="prev" aria-label="Previous page">←</button
+              ><button id="next" aria-label="Next page">→</button>
+            </div>
+          </div>
+          <div id="queue"></div>
+        </div>
+        <article id="detail">
+          <div class="label" id="context"></div>
+          <h2 id="title"></h2>
+          <p class="sub" id="metadata"></p>
+          <p id="links"></p>
+          <div class="strip" id="proof"></div>
+          <p id="note"></p>
+          <p id="warning" class="warn"></p>
+          <p id="voices" class="sub"></p>
+          <div id="form" class="rule">
+            <div class="controls">
+              <input
+                id="reviewer"
+                placeholder="Reviewer name or initials"
+                aria-label="Reviewer"
+              /><select id="stage" aria-label="Screening stage">
+                <option>Title and abstract</option>
+                <option>Full text</option>
+                <option>Portal check</option>
+              </select>
+            </div>
+            <textarea
+              id="reason"
+              aria-label="Reason"
+              placeholder="Reason or notes. Required to exclude."
+            ></textarea>
+            <details id="profiling">
+              <summary>Study details for the portal · optional</summary>
+              <label
+                >Primary theme
+                <select id="theme">
+                  <option value="">Unassigned</option>
+                  <option>Environment</option>
+                  <option>Community</option>
+                  <option>Health</option>
+                </select>
+              </label>
+              <label>Methods<input id="methods" /></label>
+              <label>Populations<input id="populations" /></label>
+              <label
+                >Verified study area or public place name<input id="studyArea"
+              /></label>
+              <label>Suggested search term<input id="suggestedTerm" /></label>
+              <p class="sub">
+                Use public geographic descriptions only. Save with a screening
+                action. Check source metadata, permissions and portal holdings
+                before sharing.
+              </p>
+            </details>
+            <div class="controls">
+              <button data-action="include" class="main">Include</button
+              ><button data-action="full text">Needs full text</button
+              ><button data-action="exclude">Exclude</button
+              ><button data-action="reopen">Reopen</button>
+            </div>
+          </div>
+          <p id="storage" class="sub">
+            Decisions stay in this tab until you save them. Load the saved file
+            on your next run. Nothing is sent to Drive or Zotero.
+          </p>
+        </article>
+      </div>
+      <details id="guide">
+        <summary>How to rerun and what counts as a match</summary>
+        <p id="method"></p>
+        <p>
+          <b>First review.</b> Choose a database to see the records still
+          needing decisions from that source. The combined view prioritizes
+          articles and data papers that mention Nechako in the available title
+          or abstract. Other places can also be relevant. Check the other queues
+          before concluding the search. Evidence fragments come from the index
+          and may be incomplete. AI notes, where available, are suggestions for
+          a reviewer.
+        </p>
+        <p>
+          <b>Screening.</b> Look for work conducted in the watershed or
+          concerning people who live there now or traditionally. A university
+          affiliation alone is insufficient. Confirm English language and take
+          unclear cases to full text. The 2022 cutoff was specific to the
+          original review. Confirm possible portal duplicates separately.
+        </p>
+        <p>
+          <b>Next run.</b> Choose Load search for one or more RIS, CSV, TSV or
+          JSON files. This replaces the displayed sample, retaining your
+          decisions. Use separate exports together to compare databases. Load
+          decisions restores a saved JSON history or a reviewed CSV with title,
+          year, authors, DOI or UT, decision, reviewer, date, stage and reason.
+          Use include, exclude, full text or reopen. Entries need a stable
+          identifier or a sufficiently specific title, first author and year.
+          Exclusions require reasons. Save decisions after each session.
+        </p>
+        <p>
+          <b>Identity.</b> DOI, Web of Science accession number, Scopus EID or
+          OpenAlex ID can establish a match. We also check exact normalized long
+          titles with the same year and first author when an identifier is
+          missing. Conflicts and weak matches stay visible. The archived library
+          and reviewed papers are separate. The archived portal can flag
+          overlaps but cannot hide a record. Export view saves every filtered
+          row across pages. Leave undecided rows blank if you screen in a CSV.
+          Only Save decisions preserves the full history.
+        </p>
+        <p>
+          <b>Coverage.</b> Use the supplied Web of Science query worksheet for
+          the reference search. Keep a copy of raw records and separate the
+          publication date from the search date. The historical record-level
+          exclusions were unavailable for this pilot.
+        </p>
+      </details>
+      <nav class="controls" id="nav">
+        <a
+          href="https://github.com/ahzs645/saturationsearch"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Project repository</a
+        ><button id="getQuery">Download WoS search</button>
+      </nav>
+      <footer class="sub" id="footer"></footer>
+    </main>
+    <script id="data" type="application/json">
+      /*DATA*/
+    </script>
+    <script>
+      /*APP*/
+    </script>
+  </body>
+</html>
