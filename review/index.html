@@ -558,7 +558,12 @@
           ><button id="example">Try five sample records</button>
         </div>
       </section>
-      <div id="historyStatus" class="sub" role="status"></div>
+      <div class="controls">
+        <div id="historyStatus" class="sub" role="status"></div>
+        <button id="historyView" hidden aria-pressed="false">
+          Review saved decisions
+        </button>
+      </div>
       <div id="audit" class="sub" hidden></div>
       <input
         hidden
@@ -589,6 +594,10 @@
         ><button id="pilot" hidden>Return to latest run</button>
       </div>
       <p id="legend" class="sub"></p>
+      <p id="historyHelp" class="sub" hidden>
+        All batches in the loaded history. Full-text requests and reopened
+        records stay here even if the latest search missed them.
+      </p>
       <div id="msg" role="status"></div>
       <div class="workspace">
         <div>

@@ -8,9 +8,11 @@ On GitHub open the HTML file, choose **Download raw file**, then open it locally
 
 ## Start a review
 
+To rehearse an annual update, [download the 2027–2029 practice file](review/Annual-practice.html) and open it in a browser. It uses fictional records and keeps your changes in that tab. Switch to 2029 and select **Review history** to resolve an earlier full-text request missing from that year's search. See the [scenario results](review/SCENARIOS.md).
+
 1. Load a new search and the latest approved decision history. The app checks identifiers first and keeps uncertain matches visible.
 2. Review **To review**, **Check matches** and **Full text**. A record missing from the archive needs a decision. Record a reason when excluding it.
-3. Save the JSON history before closing an offline session. Reload it on the next run. The optional private server saves decisions automatically.
+3. Use **Review history** to access earlier batches. Save the JSON history before closing an offline session. Reload it on the next run. The optional private server saves decisions automatically.
 4. Check included papers against the current portal before upload. The review app makes no changes to the portal or Zotero.
 
 ## Run searches and deduplicate

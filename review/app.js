@@ -176,6 +176,15 @@ function parseTable(text) {
   });
 }
 function parseRIS(text) {
+  const archivedTypes = {
+    JFULL: "journalArticle",
+    GEN: "generic",
+    CONF: "conferenceProceedings",
+    MGZN: "magazineArticle",
+    THES: "thesis",
+    CHAP: "bookSection",
+    MPCT: "filmOrBroadcast",
+  };
   let out = [],
     row = {},
     prev = "";
@@ -193,7 +202,7 @@ function parseRIS(text) {
       continue;
     }
     // The archived Deduplicator export uses two TY tags per paper.
-    if (k === "TY" && row.TY && row.TY !== "JFULL" && row.TI && row.PY)
+    if (k === "TY" && row.TY && archivedTypes[row.TY] !== v.trim())
       throw Error("Check RIS end markers.");
     row[k] = row[k] && k !== "TY" ? row[k] + "; " + v : v;
     prev = k;
@@ -202,8 +211,12 @@ function parseRIS(text) {
     throw Error("Incomplete RIS record. Expected an ER end marker.");
   return out;
 }
+function fileBody(text) {
+  // Tabs in the last row of a TSV represent real, empty columns.
+  return text.replace(/^\uFEFF/, "").replace(/^[ \r\n]+|[ \r\n]+$/g, "");
+}
 function readRecords(text, source) {
-  text = text.replace(/^\uFEFF/, "").trim();
+  text = fileBody(text);
   let rows;
   if (/^[\[{]/.test(text)) {
     let data = JSON.parse(text);
@@ -250,28 +263,70 @@ function validateEvent(row) {
   return ev;
 }
 function ledgerFrom(text) {
-  text = text.replace(/^\uFEFF/, "").trim();
+  text = fileBody(text);
   const obj = /^[{\[]/.test(text) ? JSON.parse(text) : parseTable(text);
   const list = Array.isArray(obj) ? obj : obj.events;
   if (!Array.isArray(list))
     throw Error("Expected a saved history or a reviewed CSV.");
-  if (!Array.isArray(obj) && obj.schema === 1) return list.map(validateEvent);
+  if (!Array.isArray(obj) && obj.schema != null) {
+    if (obj.schema !== 1) throw Error("Unknown decision history version.");
+    return { ordered: true, rows: list.map(validateEvent) };
+  }
   const reviewed = list.filter((e) => plain(e.decision)).map(validateEvent);
   if (!reviewed.length)
     throw Error(
       "No explicit decisions found. Search results belong under Load search.",
     );
-  const keys = new Map();
+  // A reviewed table is not an ordered revision history.
+  const seen = index([]);
   for (const ev of reviewed) {
-    for (const key of ids(ev).length ? ids(ev) : [bib(ev)]) {
-      if (keys.has(key) && keys.get(key) !== ev.decision)
-        throw Error(
-          "Resolve conflicting decisions for " + key + " before import.",
-        );
-      keys.set(key, ev.decision);
-    }
+    checkImport(ev, seen);
+    ids(ev).forEach((k) => append(seen.strong, k, ev));
+    append(seen.title, norm(ev.title), ev);
   }
-  return reviewed;
+  return { ordered: false, rows: reviewed };
+}
+function checkImport(ev, prior) {
+  const shared = ids(ev).flatMap((k) => prior.strong.get(k) || []);
+  const fallback = (prior.title.get(norm(ev.title)) || []).filter(
+    (r) => (!ids(r).length || !ids(ev).length) && bib(ev) && bib(ev) === bib(r),
+  );
+  if (
+    [...shared, ...fallback].some(
+      (r) =>
+        conflict(r, ev) ||
+        r.decision !== ev.decision ||
+        ["reason", "stage", ...profileFields].some(
+          (k) => r[k] && r[k] !== ev[k],
+        ),
+    )
+  ) {
+    throw Error(
+      "Conflicting history for " +
+        (ev.title || recordKey(ev)) +
+        ". Save this history and reconcile the decisions before combining files.",
+    );
+  }
+}
+function newEvents(history, current) {
+  const serial = current.map((e) => JSON.stringify(e)),
+    known = new Set(serial);
+  // Only an exact continuation of our log can revise existing decisions.
+  if (
+    history.ordered &&
+    serial.every((s, i) => s === JSON.stringify(history.rows[i]))
+  )
+    return history.rows.slice(current.length);
+  const prior = index(lastDecisions(current)),
+    fresh = [];
+  for (const row of history.rows) {
+    const key = JSON.stringify(row);
+    if (known.has(key)) continue;
+    checkImport(row, prior);
+    known.add(key);
+    fresh.push(row);
+  }
+  return fresh;
 }
 function append(map, k, r) {
   if (!k) return;
@@ -297,19 +352,21 @@ const library = index(base);
 const publicChanges = index(
   (DATA.evidence?.additions || []).map((r) => standard(r)),
 );
-function match(r, idx) {
+function match(r, idx, ambiguous = false) {
   const found = [...new Set(ids(r).flatMap((k) => idx.strong.get(k) || []))];
   const byTitle = idx.title.get(norm(r.title)) || [];
   if (found.length) {
     if (
       found.length !== 1 ||
       conflict(found[0], r) ||
-      byTitle.some((x) => x !== found[0] && conflict(x, r))
+      (norm(found[0].title) !== norm(r.title) &&
+        byTitle.some((other) => conflict(other, r)))
     )
       return { warning: "Conflicting identifiers. Verify both records." };
     return { row: found[0], via: "identifier" };
   }
   if (
+    !ambiguous &&
     byTitle.length === 1 &&
     bib(r) &&
     bib(r) === bib(byTitle[0]) &&
@@ -373,11 +430,30 @@ function lastDecisions(events) {
           .filter(Boolean),
       ),
     ];
+    // A reviewed bibliography can gain a stable identifier in a later run.
+    if (
+      !keys.length &&
+      ids(e).length &&
+      latest.has(bib(e)) &&
+      !ids(latest.get(bib(e))).length &&
+      !conflict(e, latest.get(bib(e)))
+    )
+      keys.push(bib(e));
     // A second source can supply a DOI later. Keep the original accession as an alias.
     const previous = keys.length === 1 ? latest.get(keys[0]) : null;
     if (previous && !conflict(previous, e)) {
       const updated = { ...e };
-      for (const name of ["doi", "ut", "eid", "oa"])
+      for (const name of [
+        "doi",
+        "ut",
+        "eid",
+        "oa",
+        "title",
+        "year",
+        "authors",
+        "journal",
+        "type",
+      ])
         updated[name] ||= previous[name];
       latest.set(keys[0], updated);
       ids(updated).forEach((k) => owner.set(k, keys[0]));
@@ -391,14 +467,19 @@ function lastDecisions(events) {
   }
   return [...latest.values()];
 }
-function classify(rows, events, pilot) {
-  const prior = index(lastDecisions(events));
+function classify(rows, events, pilot, latest = lastDecisions(events)) {
+  const prior = index(latest);
   const titles = new Map();
-  for (const r of rows) append(titles, norm(r.title), r);
+  const bibliographies = new Map();
+  for (const r of rows) {
+    append(titles, norm(r.title), r);
+    append(bibliographies, bib(r), r);
+  }
   return rows.map((r) => {
-    const old = match(r, library),
-      newer = match(r, publicChanges),
-      past = match(r, prior),
+    const ambiguous = bibliographies.get(bib(r))?.length > 1;
+    const old = match(r, library, ambiguous),
+      newer = match(r, publicChanges, ambiguous),
+      past = match(r, prior, ambiguous),
       action = past.row?.decision;
     let warning = old.warning || past.warning || "",
       group = "";
@@ -409,7 +490,8 @@ function classify(rows, events, pilot) {
         " Possible additional public Zotero entry. Confirm scope and identity before reuse.";
     if (titles.get(norm(r.title))?.length > 1)
       warning += " Repeated title in this run. Verify versions.";
-    if (r.collision || (old.row && action === "exclude")) {
+    const collision = r.collision || (ambiguous && !ids(r).length);
+    if (collision || (old.row && action === "exclude")) {
       group = "Check matches";
       warning += " Conflicting records or decisions. Check manually.";
     } else if (
@@ -428,6 +510,7 @@ function classify(rows, events, pilot) {
     else group = r.signal === "Nechako" ? "Start here" : "Other places";
     return {
       ...r,
+      collision,
       group,
       warning: warning.trim(),
       prior: past.row,
@@ -438,6 +521,7 @@ function classify(rows, events, pilot) {
 const server = DATA.server;
 let events = server?.events.map(validateEvent) || [],
   pilot = true,
+  showHistory = false,
   incoming = DATA.rows,
   rows = [],
   visible = [],
@@ -486,7 +570,7 @@ $("source").value = mainSource;
 $("source").onchange = () => refresh(true);
 function groups() {
   return [
-    ...(pilot && !$("source").value
+    ...(pilot && !showHistory && !$("source").value
       ? [
           "Start here",
           "Other places",
@@ -511,10 +595,29 @@ function resetGroup(name) {
   render();
 }
 function refresh(reset = false) {
-  const lens = pilot ? $("source").value : "";
-  $("lenses").hidden = !pilot || !DATA.rows.length;
-  const batch = collapse(incoming.filter((r) => belongs(r, lens)));
-  rows = classify(batch, events, pilot && !lens);
+  const latest = lastDecisions(events);
+  const open = latest.filter(
+    (r) => r.decision === "full text" || r.decision === "reopen",
+  ).length;
+  $("historyView").hidden = !latest.length;
+  $("historyHelp").hidden = !showHistory;
+  $("historyView").setAttribute("aria-pressed", String(showHistory));
+  set(
+    "historyView",
+    showHistory
+      ? "Return to current batch"
+      : "Review history · " +
+          num(latest.length) +
+          " records · " +
+          num(open) +
+          " open",
+  );
+  const lens = pilot && !showHistory ? $("source").value : "";
+  $("lenses").hidden = showHistory || !pilot || !DATA.rows.length;
+  const batch = showHistory
+    ? latest
+    : collapse(incoming.filter((r) => belongs(r, lens)));
+  rows = classify(batch, events, pilot && !lens && !showHistory, latest);
   set(
     "remaining",
     num(
@@ -530,7 +633,7 @@ function refresh(reset = false) {
     ...ys.map((y) => new Option(y, y)),
   );
   if (!reset && ys.includes(saved)) $("years").value = saved;
-  const empty = pilot && !DATA.summary.start;
+  const empty = !showHistory && pilot && !DATA.summary.start;
   $("intro").hidden = !empty;
   for (const selector of [
     ".summary",
@@ -543,13 +646,15 @@ function refresh(reset = false) {
   }
   set(
     "heading",
-    pilot
-      ? "Search results · " + DATA.summary.start + " to " + DATA.summary.end
-      : (incoming === citedSources
-          ? "Parkes et al. · cited sources"
-          : incoming === publicAdditions
-            ? "Public Zotero · changes"
-            : "Imported search") +
+    showHistory
+      ? "Review history · all batches"
+      : pilot
+        ? "Search results · " + DATA.summary.start + " to " + DATA.summary.end
+        : (incoming === citedSources
+            ? "Parkes et al. · cited sources"
+            : incoming === publicAdditions
+              ? "Public Zotero · changes"
+              : "Imported search") +
           " · " +
           num(incoming.length) +
           " records",
@@ -558,7 +663,7 @@ function refresh(reset = false) {
     "run",
     num(rows.length) +
       " distinct entries  /  " +
-      (lens
+      (lens || showHistory
         ? ""
         : num(
             incoming.length -
@@ -579,12 +684,14 @@ function refresh(reset = false) {
         ? "Save your updated history before leaving."
         : "The original library and search files are unchanged."),
   );
-  $("pilot").hidden = pilot;
+  $("pilot").hidden = pilot || showHistory;
   set("pilot", DATA.summary.start ? "Return to latest run" : "Return to start");
-  $("audit").hidden = !pilot || !DATA.summary.sources;
+  $("audit").hidden = !pilot || showHistory || !DATA.summary.sources;
   if (reset)
     resetGroup(
-      groups().find((g) => rows.some((r) => r.group === g)) || groups()[0],
+      (showHistory && rows.some((r) => r.group === "Full text")
+        ? "Full text"
+        : groups().find((g) => rows.some((r) => r.group === g))) || groups()[0],
     );
   else render();
 }
@@ -842,6 +949,9 @@ function record(decision) {
       date: new Date().toISOString(),
       stage: $("stage").value,
     });
+    if (r.prior && !conflict(ev, r.prior)) {
+      for (const k of ["doi", "ut", "oa", "eid"]) ev[k] ||= r.prior[k];
+    }
   } catch (err) {
     message(err.message);
     return;
@@ -862,7 +972,7 @@ function record(decision) {
       decision +
       "” for " +
       (r.title || r.doi).slice(0, 72) +
-      (server ? "." : ". Save decisions to keep this change."),
+      (server || DATA.practice ? "." : ". Save decisions to keep this change."),
   );
 }
 document
@@ -884,12 +994,18 @@ $("next").onclick = () => {
 };
 $("load").onclick = () => $("file").click();
 $("restore").onclick = () => $("ledger").click();
+$("historyView").onclick = () => {
+  showHistory = !showHistory;
+  refresh(true);
+  message("");
+};
 $("file").onchange = async () => {
   try {
     let next = [];
     for (const f of $("file").files)
       next = next.concat(readRecords(await f.text(), f.name));
     if (!next.length) return;
+    showHistory = false;
     pilot = false;
     incoming = next;
     refresh(true);
@@ -906,20 +1022,8 @@ $("ledger").onchange = async () => {
   try {
     const file = $("ledger").files[0];
     if (!file) return;
-    const additions = ledgerFrom(await file.text());
-    const known = new Set(events.map((e) => JSON.stringify(e)));
-    const fresh = additions.filter((e) => !known.has(JSON.stringify(e)));
-    const changed = new Map(events.map((e) => [recordKey(e), e]));
-    if (
-      fresh.some(
-        (e) =>
-          changed.has(recordKey(e)) &&
-          changed.get(recordKey(e)).decision !== e.decision,
-      )
-    )
-      throw Error(
-        "These decisions conflict with this session. Save this history and reconcile the files before combining them.",
-      );
+    const history = ledgerFrom(await file.text());
+    const fresh = newEvents(history, events);
     if (
       server &&
       fresh.length &&
@@ -927,7 +1031,10 @@ $("ledger").onchange = async () => {
     )
       return;
     events.push(...fresh);
-    dirty = dirty || events.length > additions.length;
+    dirty =
+      dirty ||
+      (fresh.length > 0 &&
+        (!history.ordered || events.length > history.rows.length));
     refresh(true);
     syncHistory();
     message(
@@ -942,6 +1049,7 @@ $("ledger").onchange = async () => {
   }
 };
 $("pilot").onclick = () => {
+  showHistory = false;
   pilot = true;
   incoming = DATA.rows;
   refresh(true);
@@ -970,7 +1078,7 @@ $("export").onclick = () =>
     "text/csv;charset=utf-8",
   );
 window.addEventListener("beforeunload", (e) => {
-  if (dirty) {
+  if (dirty && !DATA.practice) {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -1029,6 +1137,7 @@ $("getQuery").onclick = () =>
   download("WoS-search.txt", DATA.worksheet, "text/plain;charset=utf-8");
 $("choose").onclick = () => $("file").click();
 $("example").onclick = () => {
+  showHistory = false;
   const demo = (title, year, author) =>
     standard({
       title: "Example · " + title,
@@ -1266,6 +1375,7 @@ if (DATA.evidence) {
     $(id).hidden = !batch.length;
     $(id).textContent += " (" + batch.length + ")";
     $(id).onclick = () => {
+      showHistory = false;
       incoming = batch;
       pilot = false;
       refresh(true);

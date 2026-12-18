@@ -4,7 +4,7 @@ import json
 import secrets
 import threading
 import time
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -12,16 +12,25 @@ from unittest.mock import patch
 
 import control
 import openalex_pilot
+import practice
 import prepare
 import providers
 import runner
 import serve
 from fastapi.testclient import TestClient
 
-TODAY = date.today()
+TODAY = datetime.now(timezone.utc).date()
 
 
 class Matching(TestCase):
+    def test_isolated_practice(self):
+        html = practice.build()
+        self.assertEqual((prepare.HERE / "Annual-practice.html").read_text(), html)
+        self.assertNotIn("drive.google.com/", html)
+        self.assertNotIn("docs.google.com/", html)
+        self.assertNotIn("10.9999/practice-", prepare.render(prepare.empty_data()))
+        self.assertIn("connect-src 'none'", html)
+
     def test_broader_control(self):
         a = dict(
             ut="WOS:1",
@@ -227,6 +236,55 @@ class Server(TestCase):
         self.assertEqual(
             self.client().post("/api/decisions", json=self.payload).status_code, 422
         )
+
+    def test_invalid_request_does_not_start_job(self):
+        client = self.client()
+        valid = dict(sources=["crossref"], start=str(TODAY), end=str(TODAY))
+        for change in (
+            {"end": str(TODAY + timedelta(days=1))},
+            {"end": str(TODAY - timedelta(days=1))},
+            {"sources": ["crossref", "crossref"]},
+            {"sources": []},
+            {"sources": ["other"]},
+        ):
+            self.assertEqual(
+                client.post("/api/run", json=valid | change).status_code, 422
+            )
+        self.assertEqual(client.get("/api/status").json()["status"], "idle")
+
+    def test_batch_save_is_atomic(self):
+        client = self.client()
+        good = self.payload["events"][0]
+        bad = dict(good, reason="")
+        self.assertEqual(
+            client.post(
+                "/api/decisions", json=dict(version=0, events=[good, bad])
+            ).status_code,
+            422,
+        )
+        self.assertEqual(
+            client.post("/api/decisions", json=self.payload).json(), {"version": 1}
+        )
+
+    def test_saved_batch_integrity(self):
+        folder = self.path / "test"
+        folder.mkdir()
+        (folder / "complete").touch()
+        data = prepare.empty_data()
+        data["summary"] = dict(start=str(TODAY), end=str(TODAY), total=0)
+        snapshot = folder / "snapshot.json"
+        snapshot.write_text(json.dumps(data))
+        serve.validate_run(folder, 0)
+        with self.assertRaises(ValueError):
+            serve.validate_run(folder, 1)
+        for broken in [
+            dict(data, rows=[{}]),
+            dict(data, summary=dict(data["summary"], incomplete=True)),
+            dict(data, rows=None),
+        ]:
+            snapshot.write_text(json.dumps(broken))
+            with self.assertRaises(ValueError):
+                serve.validate_run(folder)
 
     def test_run_lock_and_incomplete_search(self):
         gate = threading.Event()

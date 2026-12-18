@@ -57,6 +57,35 @@ class RunRequest(BaseModel):
     sources: list[str] = Field(min_length=1, max_length=4)
 
 
+def validate_run(folder, expected=None):
+    """Reject damaged snapshots before switching the active queue. Zero hits is valid."""
+    if not (folder / "complete").is_file() or not (folder / "snapshot.json").is_file():
+        raise ValueError("A completed batch and snapshot are required.")
+    data = json.loads((folder / "snapshot.json").read_text())
+    if not isinstance(data, dict) or not all(
+        isinstance(data.get(k), list) for k in ("rows", "known", "portal", "vocabulary")
+    ):
+        raise ValueError("Missing batch data")
+    summary = data.get("summary")
+    if (
+        not isinstance(summary, dict)
+        or not summary.get("start")
+        or summary.get("incomplete")
+    ):
+        raise ValueError("Missing or incomplete search summary")
+    count = len(data["rows"])
+    if summary.get("total", count) != count or (
+        expected is not None and expected != count
+    ):
+        raise ValueError("Batch size differs from the completed search.")
+    if any(
+        not isinstance(row, dict)
+        or not (row.get("title") or list(providers.identifiers(row)))
+        for row in data["rows"]
+    ):
+        raise ValueError("Unreadable search record")
+
+
 def create_app(state, password, initial=None, search=runner.run):
     if not password or len(password) < 16 or not password.isascii():
         raise ValueError(
@@ -68,11 +97,8 @@ def create_app(state, password, initial=None, search=runner.run):
     pointer = state / "active.txt"
     if initial is not None:
         initial = Path(initial).resolve()
-        if (
-            not (initial / "complete").is_file()
-            or not (initial / "snapshot.json").is_file()
-        ):
-            raise ValueError("Initial run needs a completion marker and snapshot")
+        if not pointer.exists():
+            validate_run(initial)
     with closing(sqlite3.connect(db)) as con:
         con.execute("""CREATE TABLE IF NOT EXISTS decisions(
             version INTEGER PRIMARY KEY AUTOINCREMENT, recorded_at TEXT NOT NULL, payload TEXT NOT NULL)""")
@@ -165,21 +191,13 @@ def create_app(state, password, initial=None, search=runner.run):
 
     def refresh(req):
         target = state / "runs" / uuid.uuid4().hex
-        previous = current()
-        reference = previous / "reference.json" if previous else None
         try:
+            previous = current()
+            reference = previous / "reference.json" if previous else None
             report = search(target, req.start, req.end, req.sources, reference)
-            if (
-                report["incomplete"]
-                or not (target / "complete").is_file()
-                or not (target / "snapshot.json").is_file()
-            ):
-                failed = ", ".join(
-                    k
-                    for k, v in report["sources"].items()
-                    if v["status"] == "incomplete"
-                )
-                raise RuntimeError(failed)
+            if report["incomplete"]:
+                raise RuntimeError("Search incomplete")
+            validate_run(target, report.get("retained"))
             tmp = state / "next.txt"
             tmp.write_text(str(target))
             tmp.replace(pointer)
@@ -197,7 +215,7 @@ def create_app(state, password, initial=None, search=runner.run):
                         for s, v in log["sources"].items()
                         if v["status"] == "incomplete"
                     ]
-                except (OSError, ValueError, KeyError):
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
                     pass
             label = ", ".join(failures) if failures else "Search"
             outcome = {

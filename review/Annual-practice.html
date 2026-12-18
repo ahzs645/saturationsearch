@@ -1,0 +1,2218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Nechako · Literature review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5ef;
+        color: #172f33;
+        font:
+          15px/1.48 system-ui,
+          sans-serif;
+      }
+      header {
+        background: #123e43;
+        color: #fcfff9;
+        padding: 24px 4vw 21px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 34px/1.15 Georgia,
+          serif;
+      }
+      h2 {
+        font-size: 26px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      small,
+      .sub {
+        font-size: 13px;
+        color: #53686a;
+      }
+      .maker {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #a5e0cf;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #b8ccc8;
+        border-radius: 6px;
+        background: white;
+        padding: 9px 12px;
+        min-width: 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #197565;
+        background: #ecf8f2;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #d09a39;
+        outline-offset: 2px;
+      }
+      button.main {
+        color: white;
+        background: #126757;
+        border-color: #126757;
+      }
+      header button {
+        color: #ecfff6;
+        background: #1c4f53;
+        border-color: #62918c;
+      }
+      header button:hover {
+        color: white;
+        background: #296966;
+      }
+      header button.main {
+        color: #073c36;
+        background: #b6edcc;
+        border-color: #b6edcc;
+      }
+      main {
+        margin: auto;
+        padding: 20px 4vw 28px;
+        max-width: 1660px;
+      }
+      #links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: #08685d;
+        text-underline-offset: 3px;
+      }
+      a,
+      button,
+      small,
+      p,
+      h2,
+      span {
+        overflow-wrap: anywhere;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .controls > * {
+        font-size: 14px;
+      }
+      .summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0 0 14px;
+        flex-wrap: wrap;
+      }
+      .summary strong {
+        font-size: 17px;
+      }
+      #collections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+        gap: 8px;
+        margin-bottom: 13px;
+      }
+      #collections button {
+        text-align: left;
+        border: 1px solid #c9d6cf;
+        background: #fffefa;
+        padding: 10px 13px;
+        font-size: 13px;
+      }
+      #collections b {
+        display: block;
+        font-size: 23px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      #collections button[aria-pressed="true"] {
+        background: #d8efe4;
+        border-color: #197565;
+        box-shadow: inset 0 -3px #197565;
+        color: #114a44;
+      }
+      .tools {
+        margin-bottom: 14px;
+      }
+      .tools input {
+        flex: 1;
+        min-width: 180px;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(290px, 39%) 1fr;
+        gap: 15px;
+        align-items: start;
+      }
+      #queue,
+      article,
+      details {
+        background: #fffefa;
+        border: 1px solid #d5dfd9;
+        border-radius: 9px;
+      }
+      #queue {
+        max-height: 71vh;
+        overflow: auto;
+      }
+      #queue button {
+        display: block;
+        border: 0;
+        width: 100%;
+        border-radius: 0;
+        background: transparent;
+        text-align: left;
+        border-bottom: 1px solid #dee4df;
+        padding: 15px 18px;
+        line-height: 1.35;
+        font-size: 14px;
+      }
+      #queue button:first-child {
+        border-radius: 8px 8px 0 0;
+      }
+      #queue button[aria-current="true"] {
+        background: #e4f2ec;
+        box-shadow: inset 4px 0 #187267;
+      }
+      #queue button:hover {
+        background: #eaf5f0;
+      }
+      #queue small {
+        display: block;
+        margin-bottom: 5px;
+      }
+      .empty {
+        padding: 24px;
+      }
+      article {
+        padding: 24px 28px;
+      }
+      .label {
+        display: block;
+        color: #166156;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      #metadata,
+      #links,
+      #voices {
+        margin-top: 12px;
+      }
+      .strip {
+        background: #f0f5ee;
+        border-left: 3px solid #709587;
+        padding: 12px 16px;
+        font-size: 14px;
+        margin: 16px 0 12px;
+      }
+      .warn {
+        font-size: 14px;
+        color: #824620;
+        margin-top: 8px;
+      }
+      #note {
+        font-size: 14px;
+      }
+      .rule {
+        border-top: 1px solid #d7e2dc;
+        margin: 18px 0 14px;
+        padding-top: 14px;
+      }
+      #form input,
+      #form select {
+        flex: 1;
+      }
+      textarea {
+        width: 100%;
+        height: 66px;
+        margin: 10px 0 5px;
+        display: block;
+      }
+      #legend {
+        margin: 12px 0;
+        color: #485e5f;
+      }
+      #msg {
+        font-size: 14px;
+        font-weight: 600;
+        color: #7a4310;
+        margin: 10px 0;
+      }
+      #msg:empty {
+        margin: 0;
+      }
+      details {
+        padding: 12px 18px;
+        margin-top: 16px;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 9px 0;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      footer {
+        padding: 12px 0;
+      }
+      .flag {
+        color: #794112;
+      }
+      @media (max-width: 830px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        #queue {
+          max-height: 27vh;
+        }
+        article {
+          padding: 18px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        h2 {
+          font-size: 23px;
+        }
+        .tools select {
+          max-width: 100%;
+        }
+        #collections {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        #collections button {
+          padding: 7px;
+          font-size: 12px;
+        }
+        #collections b {
+          font-size: 19px;
+        }
+        #form input,
+        #form select {
+          min-width: 150px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #cloud,
+      #audit,
+      #intro {
+        margin: 0 0 16px;
+      }
+      #cloud label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      #cloud p,
+      #audit p {
+        font-size: 14px;
+      }
+      #cloud input[type="checkbox"] {
+        accent-color: #126757;
+      }
+      #intro {
+        padding: 24px;
+        background: #e1eee5;
+        border-radius: 9px;
+      }
+      #intro p {
+        max-width: 72ch;
+        margin: 10px 0 18px;
+      }
+      #historyStatus {
+        font-weight: 600;
+      }
+      #nav a {
+        font-size: 13px;
+      }
+      #nav {
+        margin-top: 12px;
+      }
+      #providerStatus {
+        font-size: 13px;
+        margin: 4px 0 10px;
+      }
+      #study {
+        margin: 0 0 16px;
+        border-left: 4px solid #227a69;
+      }
+      #study .controls {
+        margin-top: 12px;
+      }
+      #study summary {
+        color: #134841;
+      }
+      #studyGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin: 16px 0;
+      }
+      #studyGrid > div {
+        min-width: 0;
+      }
+      #trend {
+        display: flex;
+        align-items: end;
+        gap: 1px;
+        height: 85px;
+        border-bottom: 1px solid #83a89f;
+        margin: 12px 0 4px;
+      }
+      #trend span {
+        flex: 1;
+        min-width: 1px;
+        background: #248273;
+      }
+      #trend .diff {
+        background: #bb6b26;
+      }
+      #axis {
+        display: flex;
+        justify-content: space-between;
+        font-variant-numeric: tabular-nums;
+      }
+      #profiling {
+        margin: 0 0 10px;
+        background: #f4f7f3;
+      }
+      #profiling label {
+        display: block;
+        margin-top: 10px;
+      }
+      #profiling input,
+      #profiling select {
+        display: block;
+        width: 100%;
+        margin-top: 3px;
+      }
+      @media (max-width: 790px) {
+        #studyGrid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="maker">
+          Nechako Watershed &nbsp; / &nbsp; Research portal
+        </div>
+        <h1>Saturation search review</h1>
+      </div>
+      <div class="controls">
+        <button id="load">Load search</button
+        ><button id="restore">Load decisions</button
+        ><button id="backup" class="main">Save decisions</button>
+      </div>
+    </header>
+    <main>
+<section id="practice" style="background:#e1eee5;padding:18px 22px;margin-bottom:16px;border-radius:9px">
+<div class="label">Simulation · fictional records</div>
+<div class="controls" id="rounds"></div>
+<p id="scenario"></p>
+<div class="sub">Expected results assume the starting decisions. Try changing one and switching years. Reset clears only this exercise.</div>
+</section>
+      <details id="cloud" hidden>
+        <summary>Run database searches</summary>
+        <p>
+          Choose sources and a publication window. OpenAlex and Crossref apply
+          the selected dates. Web of Science Starter and Scopus search whole
+          publication years. The Starter regional filter uses Topic or
+          Organization.
+        </p>
+        <div id="options" class="controls"></div>
+        <div id="providerStatus"></div>
+        <div class="controls">
+          <label>From <input id="start" type="date" /></label>
+          <label>Through <input id="end" type="date" /></label>
+          <button class="main" id="runNow">Run and deduplicate</button
+          ><button id="reload" hidden>Open completed run</button>
+        </div>
+        <p role="status" id="progress"></p>
+      </details>
+      <details id="study">
+        <summary>
+          Published method and library checks · Parkes et al. (2024)
+        </summary>
+        <div id="studyGrid">
+          <div>
+            <b>Annual publications in the historical archive</b>
+            <div id="trend" aria-hidden="true"></div>
+            <div class="sub" id="axis">
+              <span>1950</span><span>1975</span><span>2000</span
+              ><span>2023</span>
+            </div>
+            <p id="annualNote"></p>
+            <p class="sub" id="difference"></p>
+            <button id="getYears">Download annual comparison</button>
+          </div>
+          <div>
+            <b>Check for work the database searches missed</b>
+            <p>
+              The team combined place searches with publications known to
+              researchers. Check citations and local suggestions separately.
+              Review new terms before changing the search.
+            </p>
+            <p id="publicCheck" class="sub"></p>
+            <div class="controls">
+              <button id="citations" hidden>Review cited sources</button>
+              <button id="changes" hidden>Check public additions</button>
+            </div>
+            <p class="sub">
+              A citation or Zotero entry alone does not establish eligibility.
+              Library checks use a dated snapshot.
+            </p>
+          </div>
+        </div>
+        <div class="controls">
+          <a
+            href="https://doi.org/10.1371/journal.pwat.0000263"
+            target="_blank"
+            rel="noreferrer"
+            >PLOS Water paper</a
+          >
+          <a
+            href="https://doi.org/10.1371/journal.pwat.0000263.s003"
+            target="_blank"
+            rel="noreferrer"
+            >Figure 5e data</a
+          >
+          <a
+            href="https://www.zotero.org/groups/5510344/nechako_watershed_saturation_search_public/library"
+            target="_blank"
+            rel="noreferrer"
+            >Public Zotero library</a
+          >
+          <a
+            href="https://nechakowatershed-portal.ca/"
+            target="_blank"
+            rel="noreferrer"
+            >Watershed portal</a
+          >
+          <button id="included">Export included metadata</button>
+        </div>
+      </details>
+      <section id="intro" hidden>
+        <h2>Compare a new search with your library</h2>
+        <p>
+          Select research exports together to check for duplicate records and
+          earlier decisions. You can start with RIS, CSV, TSV or JSON files. The
+          766 archived references are already available for comparison.
+        </p>
+        <div class="controls">
+          <button class="main" id="choose">Choose search files</button
+          ><button id="example">Try five sample records</button>
+        </div>
+      </section>
+      <div class="controls">
+        <div id="historyStatus" class="sub" role="status"></div>
+        <button id="historyView" hidden aria-pressed="false">
+          Review saved decisions
+        </button>
+      </div>
+      <div id="audit" class="sub" hidden></div>
+      <input
+        hidden
+        id="file"
+        type="file"
+        multiple
+        accept=".ris,.csv,.tsv,.json,.txt"
+      />
+      <input hidden id="ledger" type="file" accept=".json,.csv,.tsv" />
+      <div class="summary">
+        <strong id="heading"></strong><span class="sub" id="run"></span>
+      </div>
+      <div class="controls" id="lenses" style="margin-bottom: 12px" hidden>
+        <label for="source">Review by source</label
+        ><select id="source" aria-label="Choose database"></select>
+        <span id="remaining" class="sub"></span>
+      </div>
+      <div id="collections" aria-label="Review queues"></div>
+      <div class="controls tools">
+        <input
+          id="filter"
+          type="search"
+          aria-label="Search this queue"
+          placeholder="Search titles, places, authors or DOI"
+        />
+        <select id="years" aria-label="Filter by publication year"></select>
+        <button id="export">Export view as CSV</button
+        ><button id="pilot" hidden>Return to latest run</button>
+      </div>
+      <p id="legend" class="sub"></p>
+      <p id="historyHelp" class="sub" hidden>
+        All batches in the loaded history. Full-text requests and reopened
+        records stay here even if the latest search missed them.
+      </p>
+      <div id="msg" role="status"></div>
+      <div class="workspace">
+        <div>
+          <div class="summary sub">
+            <span id="shown"></span>
+            <div class="controls">
+              <button id="prev" aria-label="Previous page">←</button
+              ><button id="next" aria-label="Next page">→</button>
+            </div>
+          </div>
+          <div id="queue"></div>
+        </div>
+        <article id="detail">
+          <div class="label" id="context"></div>
+          <h2 id="title"></h2>
+          <p class="sub" id="metadata"></p>
+          <p id="links"></p>
+          <div class="strip" id="proof"></div>
+          <p id="note"></p>
+          <p id="warning" class="warn"></p>
+          <p id="voices" class="sub"></p>
+          <div id="form" class="rule">
+            <div class="controls">
+              <input
+                id="reviewer"
+                placeholder="Reviewer name or initials"
+                aria-label="Reviewer"
+              /><select id="stage" aria-label="Screening stage">
+                <option>Title and abstract</option>
+                <option>Full text</option>
+                <option>Portal check</option>
+              </select>
+            </div>
+            <textarea
+              id="reason"
+              aria-label="Reason"
+              placeholder="Reason or notes. Required to exclude."
+            ></textarea>
+            <details id="profiling">
+              <summary>Study details for the portal · optional</summary>
+              <label
+                >Primary theme
+                <select id="theme">
+                  <option value="">Unassigned</option>
+                  <option>Environment</option>
+                  <option>Community</option>
+                  <option>Health</option>
+                </select>
+              </label>
+              <label>Methods<input id="methods" /></label>
+              <label>Populations<input id="populations" /></label>
+              <label
+                >Verified study area or public place name<input id="studyArea"
+              /></label>
+              <label>Suggested search term<input id="suggestedTerm" /></label>
+              <p class="sub">
+                Use public geographic descriptions only. Save with a screening
+                action. Check source metadata, permissions and portal holdings
+                before sharing.
+              </p>
+            </details>
+            <div class="controls">
+              <button data-action="include" class="main">Include</button
+              ><button data-action="full text">Needs full text</button
+              ><button data-action="exclude">Exclude</button
+              ><button data-action="reopen">Reopen</button>
+            </div>
+          </div>
+          <p id="storage" class="sub">
+            Decisions stay in this tab until you save them. Load the saved file
+            on your next run. Nothing is sent to Drive or Zotero.
+          </p>
+        </article>
+      </div>
+      <details id="guide">
+        <summary>How to rerun and what counts as a match</summary>
+        <p id="method"></p>
+        <p>
+          <b>First review.</b> Choose a database to see the records still
+          needing decisions from that source. The combined view prioritizes
+          articles and data papers that mention Nechako in the available title
+          or abstract. Other places can also be relevant. Check the other queues
+          before concluding the search. Evidence fragments come from the index
+          and may be incomplete. AI notes, where available, are suggestions for
+          a reviewer.
+        </p>
+        <p>
+          <b>Screening.</b> Look for work conducted in the watershed or
+          concerning people who live there now or traditionally. A university
+          affiliation alone is insufficient. Confirm English language and take
+          unclear cases to full text. The 2022 cutoff was specific to the
+          original review. Confirm possible portal duplicates separately.
+        </p>
+        <p>
+          <b>Next run.</b> Choose Load search for one or more RIS, CSV, TSV or
+          JSON files. This replaces the displayed sample, retaining your
+          decisions. Use separate exports together to compare databases. Load
+          decisions restores a saved JSON history or a reviewed CSV with title,
+          year, authors, DOI or UT, decision, reviewer, date, stage and reason.
+          Use include, exclude, full text or reopen. Entries need a stable
+          identifier or a sufficiently specific title, first author and year.
+          Exclusions require reasons. Save decisions after each session.
+        </p>
+        <p>
+          <b>Identity.</b> DOI, Web of Science accession number, Scopus EID or
+          OpenAlex ID can establish a match. We also check exact normalized long
+          titles with the same year and first author when an identifier is
+          missing. Conflicts and weak matches stay visible. The archived library
+          and reviewed papers are separate. The archived portal can flag
+          overlaps but cannot hide a record. Export view saves every filtered
+          row across pages. Leave undecided rows blank if you screen in a CSV.
+          Only Save decisions preserves the full history.
+        </p>
+        <p>
+          <b>Coverage.</b> Use the supplied Web of Science query worksheet for
+          the reference search. Keep a copy of raw records and separate the
+          publication date from the search date. The historical record-level
+          exclusions were unavailable for this pilot.
+        </p>
+      </details>
+      <nav class="controls" id="nav">
+        <a
+          href="https://github.com/ahzs645/saturationsearch"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Project repository</a
+        ><button id="getQuery">Download WoS search</button>
+      </nav>
+      <footer class="sub" id="footer"></footer>
+    </main>
+    <script id="data" type="application/json">
+      {"known":[],"portal":[],"rows":[],"summary":{},"vocabulary":[["prince george","prince george"],["nechako","nechako"],["zelkwas creek","Zelkwas Creek"],["yellow moose lake","Yellow Moose Lake"],["yekooche","Yekooche"],["yatzutzin lake","Yatzutzin Lake"],["wynkes creek","Wynkes Creek"],["wutak lake","Wutak Lake"],["woyenne","Woyenne"],["wistaria","Wistaria"],["windfall hills","Windfall Hills"],["willowy creek","Willowy Creek"],["willington lake","Willington Lake"],["williamson lake","Williamson Lake"],["wilhelmsen creek","Wilhelmsen Creek"],["whiting creek","Whiting Creek"],["whitesail range","Whitesail Range"],["whitesail lake","Whitesail Lake"],["whitefish lake","Whitefish Lake"],["whitefish creek","Whitefish Creek"],["white eye lake","White Eye Lake"],["wet suwet en village","Wet'suwet'en Village"],["wet suwet en","Wet'suwet'en"],["western system","Western System"],["west tarnezell creek","West Tarnezell Creek"],["west engen creek","West Engen Creek"],["weneez","Weneez"],["wells creek","Wells Creek"],["webber lake","Webber Lake"],["webber creek","Webber Creek"],["wardrop creek","Wardrop Creek"],["wapoose lake","Wapoose Lake"],["wahla lake","Wahla Lake"],["vital range","Vital Range"],["vanderhoof","Vanderhoof"],["van tine creek","Van Tine Creek"],["van lear creek","Van Lear Creek"],["van decar creek","Van Decar Creek"],["upper moss creek","Upper Moss Creek"],["uncha lake","Uncha Lake"],["uncha creek","Uncha Creek"],["uduk lake","Uduk Lake"],["ucausley creek","Ucausley Creek"],["twinkle lake","Twinkle Lake"],["turff lake","Turff Lake"],["tultsau creek","Tultsau Creek"],["tsitsutl creek","Tsitsutl Creek"],["tsilcoh river","Tsilcoh River"],["tsichgass lake","Tsichgass Lake"],["tsetoyank ut lake","Tsetoyank'ut Lake"],["tschick lake","Tschick Lake"],["tsaytut spur","Tsaytut Spur"],["tsayakwacha lake","Tsayakwacha Lake"],["tsah creek","Tsah Creek"],["troitsa lake","Troitsa Lake"],["troitsa creek","Troitsa Creek"],["tritt creek","Tritt Creek"],["triangle lake","Triangle Lake"],["trembleur lake","Trembleur Lake"],["trankle creek","Trankle Creek"],["totem pole creek","Totem Pole Creek"],["top lake","Top Lake"],["tomas lake","Tomas Lake"],["tochquonyalla range","Tochquonyalla Range"],["tochcha lake","Tochcha Lake"],["tlutlias lake","Tlutlias Lake"],["tlutlias creek","Tlutlias Creek"],["tliti creek","Tliti Creek"],["tl azt en","Tl'azt'en"],["tintagel creek","Tintagel Creek"],["tintagel","Tintagel"],["tildesley creek","Tildesley Creek"],["tibbets creek","Tibbets Creek"],["thompson lake","Thompson Lake"],["thletelban lake","Thletelban Lake"],["tezzeron lake","Tezzeron Lake"],["tezzeron creek","Tezzeron Creek"],["tetachuck river","Tetachuck River"],["tetachuck lake","Tetachuck Lake"],["tesla lake","Tesla Lake"],["tesla creek","Tesla Creek"],["tercer lake","Tercer Lake"],["telegraph range","Telegraph Range"],["telachick","Telachick"],["tekaiziyis ridge","Tekaiziyis Ridge"],["tchesinkut lake","Tchesinkut Lake"],["tchesinkut creek","Tchesinkut Creek"],["tatuk lake","Tatuk Lake"],["tatuk hills","Tatuk Hills"],["tatuk creek","Tatuk Creek"],["tatsutnai creek","Tatsutnai Creek"],["tatsadah lake","Tatsadah Lake"],["tatla t east","Tatla't East"],["tatin lake","Tatin Lake"],["tatin creek","Tatin Creek"],["tatelkuz lake","Tatelkuz Lake"],["tatalrose lake","Tatalrose Lake"],["tatalrose creek","Tatalrose Creek"],["tatalrose","Tatalrose"],["tatalaska lake","Tatalaska Lake"],["tatalaska creek","Tatalaska Creek"],["taslincheko creek","Taslincheko Creek"],["tasa lake","Tasa Lake"],["tarnezell lake","Tarnezell Lake"],["tarnezell creek","Tarnezell Creek"],["targe lake","Targe Lake"],["targe creek","Targe Creek"],["takysie lake","Takysie Lake"],["takysie creek","Takysie Creek"],["takla range","Takla Range"],["takla landing","Takla Landing"],["takla lake","Takla Lake"],["takatoot lake","Takatoot Lake"],["takatoot creek","Takatoot Creek"],["tahuntesko lake","Tahuntesko Lake"],["tahultzu lake","Tahultzu Lake"],["tahultzu creek","Tahultzu Creek"],["tahtsa reach","Tahtsa Reach"],["tahtsa ranges","Tahtsa Ranges"],["tahtsa lake","Tahtsa Lake"],["taginchil lake","Taginchil Lake"],["taginchil creek","Taginchil Creek"],["tagetochlain lake","Tagetochlain Lake"],["tagetochlain creek","Tagetochlain Creek"],["tagai lake","Tagai Lake"],["tachintelachick creek","Tachintelachick Creek"],["tachie river","Tachie River"],["tachie","Tachie"],["tachick lake","Tachick Lake"],["tachick creek","Tachick Creek"],["sweetnam creek","Sweetnam Creek"],["sweeney lake","Sweeney Lake"],["sweden creek","Sweden Creek"],["swanson creek","Swanson Creek"],["surel lake","Surel Lake"],["sunnyside","Sunnyside"],["stuart river","Stuart River"],["stuart lake","Stuart Lake"],["stony creek","Stony Creek"],["stern lake","Stern Lake"],["stern creek","Stern Creek"],["stellat en","Stellat'en"],["stellako river","Stellako River"],["stellako","Stellako"],["stearns creek","Stearns Creek"],["starret lake","Starret Lake"],["st thomas river","St. Thomas River"],["st thomas lake","St. Thomas Lake"],["st george creek","St. George Creek"],["square lake","Square Lake"],["spencha creek","Spencha Creek"],["specularite lake","Specularite Lake"],["specularite creek","Specularite Creek"],["spad lake","Spad Lake"],["sowchea creek","Sowchea Creek"],["sowchea 3","Sowchea 3"],["southbank","Southbank"],["south goldie creek","South Goldie Creek"],["south creek","South Creek"],["sob creek","Sob Creek"],["snowflake lake","Snowflake Lake"],["snodgrass creek","Snodgrass Creek"],["smith lake","Smith Lake"],["smith creek","Smith Creek"],["small trout creek","Small Trout Creek"],["skins lake","Skins Lake"],["skinny lake","Skinny Lake"],["skin tyee","Skin Tyee"],["skeena mountains","Skeena Mountains"],["sitlika range","Sitlika Range"],["sitlika creek","Sitlika Creek"],["sinta creek","Sinta Creek"],["sinkut river","Sinkut River"],["sinkut lake","Sinkut Lake"],["sidney creek","Sidney Creek"],["sibola range","Sibola Range"],["sibola creek","Sibola Creek"],["shovel creek","Shovel Creek"],["shotgun creek","Shotgun Creek"],["short portage lake","Short Portage Lake"],["short creek","Short Creek"],["shillestead brook","Shillestead Brook"],["shesta lake","Shesta Lake"],["sheraton creek","Sheraton Creek"],["shelford lake","Shelford Lake"],["shelford hills","Shelford Hills"],["shelford creek","Shelford Creek"],["shady valley","Shady Valley"],["seel lake","Seel Lake"],["schjelderup creek","Schjelderup Creek"],["saxton lake","Saxton Lake"],["saxton creek","Saxton Creek"],["savory ridge","Savory Ridge"],["sauls creek","Sauls Creek"],["sather lake","Sather Lake"],["sasklo ridge","Sasklo Ridge"],["sandifer lake","Sandifer Lake"],["sandifer creek","Sandifer Creek"],["sam ross creek","Sam Ross Creek"],["sakeniche river","Sakeniche River"],["saik uz","Saik'uz"],["sabina lake","Sabina Lake"],["rubyrock lake","Rubyrock Lake"],["rubyrock creek","Rubyrock Creek"],["robertson creek","Robertson Creek"],["richardson lake","Richardson Lake"],["rhine creek","Rhine Creek"],["rentoul creek","Rentoul Creek"],["relief creek","Relief Creek"],["reid lake","Reid Lake"],["redmond creek","Redmond Creek"],["redfish lake","Redfish Lake"],["ramsay creek","Ramsay Creek"],["quanchus range","Quanchus Range"],["puttah creek","Puttah Creek"],["punchaw","Punchaw"],["preston creek","Preston Creek"],["prairie meadow creek","Prairie Meadow Creek"],["powder house creek","Powder House Creek"],["poplar creek","Poplar Creek"],["pondosy lake","Pondosy Lake"],["pitka creek","Pitka Creek"],["pinchi lake","Pinchi Lake"],["pinchi creek","Pinchi Creek"],["pinchi","Pinchi"],["picket lake","Picket Lake"],["phillips creek","Phillips Creek"],["peter aleck creek","Peter Aleck Creek"],["peta lake","Peta Lake"],["peta creek","Peta Creek"],["perry creek","Perry Creek"],["peace creek","Peace Creek"],["paula creek","Paula Creek"],["pattullo range","Pattullo Range"],["parrott lakes","Parrott Lakes"],["parrott creek","Parrott Creek"],["parkland creek","Parkland Creek"],["pam lake","Pam Lake"],["paddle lake","Paddle Lake"],["owl lake","Owl Lake"],["otterson lake","Otterson Lake"],["ormond lake","Ormond Lake"],["ormond creek","Ormond Creek"],["ootsanee lake","Ootsanee Lake"],["ootsa lake","Ootsa Lake"],["oona lake","Oona Lake"],["omineca mountains","Omineca Mountains"],["olie creek","Olie Creek"],["olaf lake","Olaf Lake"],["ohr creek","Ohr Creek"],["octopus lake","Octopus Lake"],["ocock river","Ocock River"],["ocock lake","Ocock Lake"],["o ne ell creek","O'Ne-ell Creek"],["nutli lake","Nutli Lake"],["nulki lake","Nulki Lake"],["nulki","Nulki"],["north stony creek","North Stony Creek"],["norman lake","Norman Lake"],["norman creek","Norman Creek"],["noralee","Noralee"],["nizik lake","Nizik Lake"],["nizik creek","Nizik Creek"],["nithi river","Nithi River"],["nine mile creek","Nine Mile Creek"],["nielsp creek","Nielsp Creek"],["newcombe lake","Newcombe Lake"],["neuco creek","Neuco Creek"],["ness lake","Ness Lake"],["nendatoo lake","Nendatoo Lake"],["negaard creek","Negaard Creek"],["needle lake","Needle Lake"],["nee tahi buhn","Nee-Tahi-Buhn"],["necoslie river","Necoslie River"],["nechako river","Nechako River"],["nechako range","Nechako Range"],["nechako plateau","Nechako Plateau"],["nautley","Nautley"],["natowite lake","Natowite Lake"],["natazutlo lake","Natazutlo Lake"],["natazutlo creek","Natazutlo Creek"],["natalkuz lake","Natalkuz Lake"],["nanna lake","Nanna Lake"],["nankuz creek","Nankuz Creek"],["nanitsch lake","Nanitsch Lake"],["nancut creek","Nancut Creek"],["naltesby lake","Naltesby Lake"],["nakinilerak lake","Nakinilerak Lake"],["nak azdli","Nak'azdli"],["nahounli lake","Nahounli Lake"],["nahounli creek","Nahounli Creek"],["naglico hills","Naglico Hills"],["nadsilnich lake","Nadsilnich Lake"],["nadleh whuten","Nadleh Whuten"],["nadina river","Nadina River"],["nadina lake","Nadina Lake"],["musclow lake","Musclow Lake"],["murray ridge","Murray Ridge"],["murray lake","Murray Lake"],["murray creek","Murray Creek"],["murdoch lake","Murdoch Lake"],["mudhole creek","Mudhole Creek"],["mud river","Mud River"],["moxley creek","Moxley Creek"],["moss creek","Moss Creek"],["mosquito hills","Mosquito Hills"],["morgan lake","Morgan Lake"],["moose lake","Moose Lake"],["mollice lake","Mollice Lake"],["miworth","Miworth"],["mitchell range","Mitchell Range"],["mink lake","Mink Lake"],["milligan lake","Milligan Lake"],["millard creek","Millard Creek"],["middle river","Middle River"],["micks creek","Micks Creek"],["michel lake","Michel Lake"],["michel creek","Michel Creek"],["mcmillan creek","McMillan Creek"],["mcknab lake","McKnab Lake"],["mckenzie creek","McKenzie Creek"],["mckelvey lake","McKelvey Lake"],["mckay creek","McKay Creek"],["mcintosh creek","McIntosh Creek"],["mcdonalds landing","McDonalds Landing"],["mcdonald creek","McDonald Creek"],["mccuish creek","McCuish Creek"],["mathews creek","Mathews Creek"],["martens creek","Martens Creek"],["marilla","Marilla"],["marie lake","Marie Lake"],["marie creek","Marie Creek"],["margaret lake","Margaret Lake"],["mapes","Mapes"],["mandalay creek","Mandalay Creek"],["maltby creek","Maltby Creek"],["malaput lake","Malaput Lake"],["majuba lake","Majuba Lake"],["maclaing creek","Maclaing Creek"],["mackenzie lake","Mackenzie Lake"],["macdougall lake","Macdougall Lake"],["macdougall creek","Macdougall Creek"],["macivor creek","MacIvor Creek"],["lumpy lake","Lumpy Lake"],["lucas lake","Lucas Lake"],["lucas creek","Lucas Creek"],["lovell creek","Lovell Creek"],["looncall lake","Looncall Lake"],["long lake","Long Lake"],["llgitiyuz lake","Llgitiyuz Lake"],["little whitesail lake","Little Whitesail Lake"],["little bobtail lake","Little Bobtail Lake"],["little bobtail creek","Little Bobtail Creek"],["lindquist lake","Lindquist Lake"],["leona creek","Leona Creek"],["leo creek","Leo Creek"],["lena lake","Lena Lake"],["leigh creek","Leigh Creek"],["leduc creek","Leduc Creek"],["lavoie lake","Lavoie Lake"],["lavoie creek","Lavoie Creek"],["laventie creek","Laventie Creek"],["laurie lake","Laurie Lake"],["lakes creek","Lakes Creek"],["lake babine","Lake Babine"],["laidman lake","Laidman Lake"],["kuzkwa river","Kuzkwa River"],["kuyakuz lake","Kuyakuz Lake"],["knight creek","Knight Creek"],["knewstubb lake","Knewstubb Lake"],["knapp lake","Knapp Lake"],["knapp creek","Knapp Creek"],["kluk creek","Kluk Creek"],["kloch lake","Kloch Lake"],["kloch creek","Kloch Creek"],["klinsake creek","Klinsake Creek"],["kleedlee creek","Kleedlee Creek"],["kivi creek","Kivi Creek"],["kitimat ranges","Kitimat Ranges"],["kinowsa creek","Kinowsa Creek"],["khai creek","Khai Creek"],["kenney lake","Kenney Lake"],["kellogg creek","Kellogg Creek"],["kec creek","Kec Creek"],["kazchek lake","Kazchek Lake"],["kazchek creek","Kazchek Creek"],["kaza lake","Kaza Lake"],["kaykay lake","Kaykay Lake"],["kasalka range","Kasalka Range"],["kasalka creek","Kasalka Creek"],["karena lake","Karena Lake"],["kalder lake","Kalder Lake"],["justine lake","Justine Lake"],["johnson lake","Johnson Lake"],["johnny lake","Johnny Lake"],["jesson lake","Jesson Lake"],["janze creek","Janzê Creek"],["jack weekes creek","Jack Weekes Creek"],["isle pierre","Isle Pierre"],["island lake","Island Lake"],["isaac lake","Isaac Lake"],["isaac creek","Isaac Creek"],["inzana lake","Inzana Lake"],["inzana creek","Inzana Creek"],["interior system","Interior System"],["interior plateau","Interior Plateau"],["intata reach","Intata Reach"],["innes lake","Innes Lake"],["hyman creek","Hyman Creek"],["hutchison creek","Hutchison Creek"],["hulatt creek","Hulatt Creek"],["hudson bay creek","Hudson Bay Creek"],["hoult lake","Hoult Lake"],["horseshoe lake","Horseshoe Lake"],["home lake","Home Lake"],["holy cross lake","Holy Cross Lake"],["holmes ridge","Holmes Ridge"],["hogsback lake","Hogsback Lake"],["hogsback creek","Hogsback Creek"],["hogem ranges","Hogem Ranges"],["hobson lake","Hobson Lake"],["hewson lake","Hewson Lake"],["henson hills","Henson Hills"],["henkel creek","Henkel Creek"],["hazelton mountains","Hazelton Mountains"],["hay lake","Hay Lake"],["hawley creek","Hawley Creek"],["hautete lake","Hautête Lake"],["hautete creek","Hautête Creek"],["hatdudatehl lake","Hatdudatehl Lake"],["hatdudatehl creek","Hatdudatehl Creek"],["hat lake","Hat Lake"],["harp lake","Harp Lake"],["hanson lake","Hanson Lake"],["haney lake","Haney Lake"],["halsey creek","Halsey Creek"],["hallett lake","Hallett Lake"],["guyishton lake","Guyishton Lake"],["guyishton creek","Guyishton Creek"],["grostete creek","Grostete Creek"],["gregg creek","Gregg Creek"],["greer creek","Greer Creek"],["gravel creek","Gravel Creek"],["grassy plains","Grassy Plains"],["graham creek","Graham Creek"],["gordon lake","Gordon Lake"],["goosefoot lake","Goosefoot Lake"],["goodwin creek","Goodwin Creek"],["goodrich lake","Goodrich Lake"],["goldie creek","Goldie Creek"],["gluten lake","Gluten Lake"],["gloyazikut creek","Gloyazikut Creek"],["glatheli lake","Glatheli Lake"],["gilbert creek","Gilbert Creek"],["ghitezli lake","Ghitezli Lake"],["getzuni lake","Getzuni Lake"],["gesul buhn creek","Gesul Buhn Creek"],["gerow creek","Gerow Creek"],["gauvin creek","Gauvin Creek"],["gatcho lake","Gatcho Lake"],["garvin creek","Garvin Creek"],["gale lake","Gale Lake"],["fyfe lake","Fyfe Lake"],["fyfe creek","Fyfe Creek"],["frypan creek","Frypan Creek"],["friday lake","Friday Lake"],["fraser lake","Fraser Lake"],["francois lake","Francois Lake"],["frank lake","Frank Lake"],["four mile creek","Four Mile Creek"],["foster lakes","Foster Lakes"],["foster creek","Foster Creek"],["fort st james","Fort St. James"],["fort fraser","Fort Fraser"],["fleming lake","Fleming Lake"],["fleming creek","Fleming Creek"],["flat lake","Flat Lake"],["fish lake","Fish Lake"],["finnie lake","Finnie Lake"],["finger lake","Finger Lake"],["finger creek","Finger Creek"],["fifteen creek","Fifteen Creek"],["fenton lake","Fenton Lake"],["fawnie range","Fawnie Range"],["fawnie creek","Fawnie Creek"],["farbus lake","Farbus Lake"],["evans creek","Evans Creek"],["eutsuk lake","Eutsuk Lake"],["eulatazella lake","Eulatazella Lake"],["euchu reach","Euchu Reach"],["esker creek","Esker Creek"],["erhorn creek","Erhorn Creek"],["enz lake","Enz Lake"],["entiako river","Entiako River"],["entiako lake","Entiako Lake"],["engstrom creek","Engstrom Creek"],["engen creek","Engen Creek"],["endako river","Endako River"],["endako","Endako"],["emmett lake","Emmett Lake"],["elliott lake","Elliott Lake"],["elalie lake","Elalie Lake"],["eden creek","Eden Creek"],["ed creek","Ed Creek"],["eastern creek","Eastern Creek"],["east side creek","East Side Creek"],["east negaard creek","East Negaard Creek"],["east murray creek","East Murray Creek"],["east moxley creek","East Moxley Creek"],["east hautete lake","East Hautête Lake"],["east erhorn creek","East Erhorn Creek"],["eagle creek","Eagle Creek"],["dust creek","Dust Creek"],["drywilliam lake","Drywilliam Lake"],["driftwood river","Driftwood River"],["driftwood range","Driftwood Range"],["drift lake","Drift Lake"],["dorman lake","Dorman Lake"],["dorman creek","Dorman Creek"],["dolphin lake","Dolphin Lake"],["dog creek","Dog Creek"],["dodd creek","Dodd Creek"],["deserter lake","Deserter Lake"],["dem lake","Dem Lake"],["decker lake","Decker Lake"],["decker creek","Decker Creek"],["dawson lake","Dawson Lake"],["davidson lake","Davidson Lake"],["davidson creek","Davidson Creek"],["dargie lake","Dargie Lake"],["darby lake","Darby Lake"],["danskin","Danskin"],["dan miner lake","Dan Miner Lake"],["dan miner creek","Dan Miner Creek"],["dahl lake","Dahl Lake"],["dahl creek","Dahl Creek"],["cutoff creek","Cutoff Creek"],["cunningham lake","Cunningham Lake"],["cummins creek","Cummins Creek"],["crystal lake","Crystal Lake"],["croft creek","Croft Creek"],["cripple creek","Cripple Creek"],["cranberry creek","Cranberry Creek"],["cow lake","Cow Lake"],["cory lake","Cory Lake"],["corkscrew creek","Corkscrew Creek"],["cordella creek","Cordella Creek"],["copley lake","Copley Lake"],["connelly range","Connelly Range"],["comb creek","Comb Creek"],["colleymount","Colleymount"],["colley creek","Colley Creek"],["coles lake","Coles Lake"],["coles creek","Coles Creek"],["cobb lake","Cobb Lake"],["coast mountains","Coast Mountains"],["cluculz lake","Cluculz Lake"],["cluculz creek","Cluculz Creek"],["clemretta","Clemretta"],["clear creek","Clear Creek"],["clatlatiently lake","Clatlatiently Lake"],["clatlatiently creek","Clatlatiently Creek"],["clarke creek","Clarke Creek"],["circum lake","Circum Lake"],["circle lake","Circle Lake"],["cicuta lake","Cicuta Lake"],["chowsunkut lake","Chowsunkut Lake"],["chowsunkut creek","Chowsunkut Creek"],["chinohchey creek","Chinohchey Creek"],["chillo creek","Chillo Creek"],["chilco creek","Chilco Creek"],["chilako river","Chilako River"],["chikamin range","Chikamin Range"],["chikamin creek","Chikamin Creek"],["chief louis lake","Chief Louis Lake"],["cheztainya lake","Cheztainya Lake"],["chezko river","Chezko River"],["cheslatta river","Cheslatta River"],["cheslatta lake","Cheslatta Lake"],["cheslatta","Cheslatta"],["cheskwa creek","Cheskwa Creek"],["chelaslie river","Chelaslie River"],["chelaslie arm","Chelaslie Arm"],["chehischic creek","Chehischic Creek"],["chedakuz creek","Chedakuz Creek"],["chaoborus lake","Chaoborus Lake"],["centre lake","Centre Lake"],["carrier lake","Carrier Lake"],["cariboo heart range","Cariboo Heart Range"],["captain harry lake","Captain Harry Lake"],["capoose lake","Capoose Lake"],["capoose creek","Capoose Creek"],["camsell creek","Camsell Creek"],["campbell creek","Campbell Creek"],["cam mcewen lake","Cam McEwen Lake"],["cabin lake","Cabin Lake"],["cabin creek","Cabin Creek"],["butterfield lake","Butterfield Lake"],["butterfield creek","Butterfield Creek"],["butcherflats creek","Butcherflats Creek"],["burnstead creek","Burnstead Creek"],["burns lake","Burns Lake"],["bunghun whucho lake","Bunghun Whucho Lake"],["bungalow lake","Bungalow Lake"],["bulkley house","Bulkley House"],["brooks creek","Brooks Creek"],["brewster lakes","Brewster Lakes"],["breeze creek","Breeze Creek"],["breadalbane lake","Breadalbane Lake"],["breadalbane creek","Breadalbane Creek"],["borel lake","Borel Lake"],["boomerang lake","Boomerang Lake"],["bone lake","Bone Lake"],["bone creek","Bone Creek"],["bodley lake","Bodley Lake"],["blanket lakes","Blanket Lakes"],["blanchet river","Blanchet River"],["blanchet lake","Blanchet Lake"],["blackburne creek","Blackburne Creek"],["bivouac creek","Bivouac Creek"],["bittern lake","Bittern Lake"],["bird lake","Bird Lake"],["bird creek","Bird Creek"],["binta lake","Binta Lake"],["big bend creek","Big Bend Creek"],["bickle lake","Bickle Lake"],["bentzi lake","Bentzi Lake"],["benoit creek","Benoit Creek"],["belzile creek","Belzile Creek"],["belisle creek","Belisle Creek"],["bednesti lake","Bednesti Lake"],["beaverley creek","Beaverley Creek"],["beaverdam creek","Beaverdam Creek"],["beaverdale creek","Beaverdale Creek"],["bearcub creek","Bearcub Creek"],["beach creek","Beach Creek"],["bates creek","Bates Creek"],["barton lake","Barton Lake"],["baptiste creek","Baptiste Creek"],["banguarel creek","Banguarel Creek"],["baker creek","Baker Creek"],["aslin creek","Aslin Creek"],["arethusa creek","Arethusa Creek"],["anzus lake","Anzus Lake"],["ankwill creek","Ankwill Creek"],["angly lake","Angly Lake"],["angly creek","Angly Creek"],["andrews creek","Andrews Creek"],["allin creek","Allin Creek"],["allen creek","Allen Creek"],["alf creek","Alf Creek"],["aird creek","Aird Creek"]],"practice":{"history":[{"title":"Seasonal river temperatures in the Nechako watershed","year":"2027","authors":"Example, A","doi":"10.9999/practice-1","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented.","reviewer":"Practice reviewer","stage":"Title and abstract","decision":"include","reason":"The study is within the watershed.","date":"2027-12-15"},{"title":"An unrelated Prince George study in Maryland","year":"2027","authors":"Example, A","doi":"10.9999/practice-2","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented.","reviewer":"Practice reviewer","stage":"Title and abstract","decision":"exclude","reason":"A different Prince George outside British Columbia.","date":"2027-12-15"},{"title":"Community perspectives on seasonal changes in river flow","year":"2027","authors":"Example, A","doi":"10.9999/practice-3","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented.","reviewer":"Practice reviewer","stage":"Title and abstract","decision":"full text","reason":"Confirm which communities participated.","date":"2027-12-15"}],"batches":[{"year":2027,"rows":[{"title":"Seasonal river temperatures in the Nechako watershed","year":"2027","authors":"Example, A","doi":"10.9999/practice-1","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"An unrelated Prince George study in Maryland","year":"2027","authors":"Example, A","doi":"10.9999/practice-2","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"Community perspectives on seasonal changes in river flow","year":"2027","authors":"Example, A","doi":"10.9999/practice-3","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."}],"guide":"The first review saved one inclusion, one exclusion and one full-text request. Inspect Decided to see the reasons."},{"year":2028,"rows":[{"title":"Seasonal river temperatures in the Nechako watershed","year":"2027","authors":"Example, A","doi":"10.9999/practice-1","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"An unrelated Prince George study in Maryland","year":"2027","authors":"Example, A","doi":"https://doi.org/10.9999/PRACTICE-2","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"Community perspectives on seasonal changes in river flow","year":"2027","authors":"Example, A","doi":"10.9999/practice-3","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"A new study of spring runoff in the Nechako watershed","year":"2028","authors":"Example, A","doi":"10.9999/practice-4","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"A new study of spring runoff in the Nechako watershed","year":"2028","authors":"Example, A","doi":"10.9999/practice-4","type":"article","source":"Second practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"An older study indexed several years after publication","year":"2019","authors":"Example, A","doi":"10.9999/practice-5","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."}],"guide":"Six hits become five works. Two need first review, including one from 2019. The earlier full-text request is still open."},{"year":2029,"rows":[{"title":"Updated title for the seasonal temperature study","year":"2027","authors":"Example, A","doi":"10.9999/practice-1","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"An unrelated Prince George study in Maryland","year":"2027","authors":"Example, A","doi":"10.9999/practice-2","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."},{"title":"A follow-up on riparian vegetation in the Nechako watershed","year":"2029","authors":"Example, A","doi":"10.9999/practice-6","type":"article","source":"Practice index","evidence":"Fictional study for testing. No publication or researcher is represented."}],"guide":"Only one new work appears. Select Review history to find the earlier full-text request missing from this search."}]},"worksheet":"Web of Science Core Collection  |  Nechako search reconstruction\n\nUse Advanced Search in an empty history with lemmatization on. Run each TS line separately, then combine the sets using the numbers assigned in your history. This uses the six groups saved in terry_search_terms.py. This All Fields worksheet requires validation in the WoS web interface. The Starter API only ran an approximation.\n\nTS=(\"Fort St. James\" OR \"Fraser Lake\" OR \"Vanderhoof\" OR \"nechako\" OR \"prince george\")\n\nTS=(\"Burns Lake\" OR \"Cheslatta\" OR \"Lake Babine\" OR \"Nadleh Whuten\" OR \"Nak'azdli\" OR \"Nee-Tahi-Buhn\" OR \"Saik'uz\" OR \"Skin Tyee\" OR \"Stellat'en\" OR \"Takla Lake\" OR \"Tl'azt'en\" OR \"Wet'suwet'en\" OR \"Yekooche\")\n\nTS=(\"Angly Lake\" OR \"Anzus Lake\" OR \"Barton Lake\" OR \"Bednesti Lake\" OR \"Bentzi Lake\" OR \"Bickle Lake\" OR \"Binta Lake\" OR \"Bird Lake\" OR \"Bittern Lake\" OR \"Blanchet Lake\" OR \"Blanket Lakes\" OR \"Bodley Lake\" OR \"Bone Lake\" OR \"Boomerang Lake\" OR \"Borel Lake\" OR \"Breadalbane Lake\" OR \"Brewster Lakes\" OR \"Bungalow Lake\" OR \"Bunghun Whucho Lake\" OR \"Burns Lake\" OR \"Butterfield Lake\" OR \"Cabin Lake\" OR \"Cam McEwen Lake\" OR \"Capoose Lake\" OR \"Captain Harry Lake\" OR \"Carrier Lake\" OR \"Centre Lake\" OR \"Chaoborus Lake\" OR \"Chelaslie Arm\" OR \"Cheslatta Lake\" OR \"Cheztainya Lake\" OR \"Chief Louis Lake\" OR \"Chowsunkut Lake\" OR \"Cicuta Lake\" OR \"Circle Lake\" OR \"Circum Lake\" OR \"Clatlatiently Lake\" OR \"Cluculz Lake\" OR \"Cobb Lake\" OR \"Coles Lake\" OR \"Copley Lake\" OR \"Cory Lake\" OR \"Cow Lake\" OR \"Crystal Lake\" OR \"Cunningham Lake\" OR \"Dahl Lake\" OR \"Dan Miner Lake\" OR \"Darby Lake\" OR \"Dargie Lake\" OR \"Davidson Lake\" OR \"Dawson Lake\" OR \"Decker Lake\" OR \"Dem Lake\" OR \"Deserter Lake\" OR \"Dolphin Lake\" OR \"Dorman Lake\" OR \"Drift Lake\" OR \"Drywilliam Lake\" OR \"East Hautête Lake\" OR \"Elalie Lake\" OR \"Elliott Lake\" OR \"Emmett Lake\" OR \"Entiako Lake\" OR \"Enz Lake\" OR \"Euchu Reach\" OR \"Eulatazella Lake\" OR \"Eutsuk Lake\" OR \"Farbus Lake\" OR \"Fenton Lake\" OR \"Finger Lake\" OR \"Finnie Lake\" OR \"Fish Lake\" OR \"Flat Lake\" OR \"Fleming Lake\" OR \"Foster Lakes\" OR \"François Lake\" OR \"Frank Lake\" OR \"Fraser Lake\" OR \"Friday Lake\" OR \"Fyfe Lake\" OR \"Gale Lake\" OR \"Gatcho Lake\" OR \"Getzuni Lake\" OR \"Ghitezli Lake\" OR \"Glatheli Lake\" OR \"Gluten Lake\" OR \"Goodrich Lake\" OR \"Goosefoot Lake\" OR \"Gordon Lake\" OR \"Guyishton Lake\" OR \"Hallett Lake\" OR \"Haney Lake\" OR \"Hanson Lake\" OR \"Harp Lake\" OR \"Hat Lake\" OR \"Hatdudatehl Lake\" OR \"Hautête Lake\" OR \"Hay Lake\" OR \"Hewson Lake\" OR \"Hobson Lake\" OR \"Hogsback Lake\" OR \"Holy Cross Lake\" OR \"Home Lake\" OR \"Horseshoe Lake\" OR \"Hoult Lake\" OR \"Innes Lake\" OR \"Intata Reach\" OR \"Inzana Lake\" OR \"Isaac Lake\" OR \"Island Lake\" OR \"Jesson Lake\" OR \"Johnny Lake\" OR \"Johnson Lake\" OR \"Justine Lake\" OR \"Kalder Lake\" OR \"Karena Lake\" OR \"Kaykay Lake\" OR \"Kaza Lake\" OR \"Kazchek Lake\" OR \"Kenney Lake\" OR \"Kloch Lake\" OR \"Knapp Lake\" OR \"Knewstubb Lake\" OR \"Kuyakuz Lake\" OR \"Laidman Lake\" OR \"Laurie Lake\" OR \"Lavoie Lake\" OR \"Lena Lake\" OR \"Lindquist Lake\" OR \"Little Bobtail Lake\" OR \"Little Whitesail Lake\" OR \"Llgitiyuz Lake\" OR \"Long Lake\" OR \"Looncall Lake\" OR \"Lucas Lake\" OR \"Lumpy Lake\" OR \"Macdougall Lake\" OR \"Mackenzie Lake\" OR \"Majuba Lake\" OR \"Malaput Lake\" OR \"Margaret Lake\" OR \"Marie Lake\" OR \"McKelvey Lake\" OR \"McKnab Lake\" OR \"Michel Lake\" OR \"Milligan Lake\" OR \"Mink Lake\" OR \"Mollice Lake\" OR \"Moose Lake\" OR \"Morgan Lake\" OR \"Murdoch Lake\" OR \"Murray Lake\" OR \"Musclow Lake\" OR \"Nadina Lake\" OR \"Nadsilnich Lake\" OR \"Nahounli Lake\" OR \"Nakinilerak Lake\" OR \"Naltesby Lake\" OR \"Nanitsch Lake\" OR \"Nanna Lake\" OR \"Natalkuz Lake\" OR \"Natazutlo Lake\" OR \"Natowite Lake\" OR \"Needle Lake\" OR \"Nendatoo Lake\" OR \"Ness Lake\" OR \"Newcombe Lake\" OR \"Nizik Lake\" OR \"Norman Lake\" OR \"Nulki Lake\" OR \"Nutli Lake\" OR \"Ocock Lake\" OR \"Octopus Lake\" OR \"Olaf Lake\" OR \"Oona Lake\" OR \"Ootsa Lake\" OR \"Ootsanee Lake\" OR \"Ormond Lake\" OR \"Otterson Lake\" OR \"Owl Lake\" OR \"Paddle Lake\" OR \"Pam Lake\" OR \"Parrott Lakes\" OR \"Peta Lake\" OR \"Picket Lake\" OR \"Pinchi Lake\" OR \"Pondosy Lake\" OR \"Redfish Lake\" OR \"Reid Lake\" OR \"Richardson Lake\" OR \"Rubyrock Lake\" OR \"Sabina Lake\" OR \"Sandifer Lake\" OR \"Sather Lake\" OR \"Saxton Lake\" OR \"Seel Lake\" OR \"Shelford Lake\" OR \"Shesta Lake\" OR \"Short Portage Lake\" OR \"Sinkut Lake\" OR \"Skinny Lake\" OR \"Skins Lake\" OR \"Smith Lake\" OR \"Snowflake Lake\" OR \"Spad Lake\" OR \"Specularite Lake\" OR \"Square Lake\" OR \"St. Thomas Lake\" OR \"Starret Lake\" OR \"Stern Lake\" OR \"Stuart Lake\" OR \"Surel Lake\" OR \"Sweeney Lake\" OR \"Tachick Lake\" OR \"Tagai Lake\" OR \"Tagetochlain Lake\" OR \"Taginchil Lake\" OR \"Tahtsa Lake\" OR \"Tahtsa Reach\" OR \"Tahultzu Lake\" OR \"Tahuntesko Lake\" OR \"Takatoot Lake\" OR \"Takla Lake\" OR \"Takysie Lake\" OR \"Targe Lake\" OR \"Tarnezell Lake\" OR \"Tasa Lake\" OR \"Tatalaska Lake\" OR \"Tatalrose Lake\" OR \"Tatelkuz Lake\" OR \"Tatin Lake\" OR \"Tatsadah Lake\" OR \"Tatuk Lake\" OR \"Tchesinkut Lake\" OR \"Tercer Lake\" OR \"Tesla Lake\" OR \"Tetachuck Lake\" OR \"Tezzeron Lake\" OR \"Thletelban Lake\" OR \"Thompson Lake\" OR \"Tlutlias Lake\" OR \"Tochcha Lake\" OR \"Tomas Lake\" OR \"Top Lake\" OR \"Trembleur Lake\" OR \"Triangle Lake\" OR \"Troitsa Lake\" OR \"Tsayakwacha Lake\" OR \"Tschick Lake\" OR \"Tsetoyank'ut Lake\" OR \"Tsichgass Lake\" OR \"Turff Lake\" OR \"Twinkle Lake\" OR \"Uduk Lake\" OR \"Uncha Lake\" OR \"Wahla Lake\" OR \"Wapoose Lake\" OR \"Webber Lake\" OR \"White Eye Lake\" OR \"Whitefish Lake\" OR \"Whitesail Lake\" OR \"Williamson Lake\" OR \"Willington Lake\" OR \"Wutak Lake\" OR \"Yatzutzin Lake\" OR \"Yellow Moose Lake\")\n\nTS=(\"Cariboo Heart Range\" OR \"Chikamin Range\" OR \"Coast Mountains\" OR \"Connelly Range\" OR \"Driftwood Range\" OR \"Fawnie Range\" OR \"Hazelton Mountains\" OR \"Henson Hills\" OR \"Hogem Ranges\" OR \"Holmes Ridge\" OR \"Interior Plateau\" OR \"Interior System\" OR \"Kasalka Range\" OR \"Kitimat Ranges\" OR \"Mitchell Range\" OR \"Mosquito Hills\" OR \"Murray Ridge\" OR \"Naglico Hills\" OR \"Nechako Plateau\" OR \"Nechako Range\" OR \"Omineca Mountains\" OR \"Pattullo Range\" OR \"Quanchus Range\" OR \"Sasklo Ridge\" OR \"Savory Ridge\" OR \"Shelford Hills\" OR \"Sibola Range\" OR \"Sitlika Range\" OR \"Skeena Mountains\" OR \"Tahtsa Ranges\" OR \"Takla Range\" OR \"Tatuk Hills\" OR \"Tekaiziyis Ridge\" OR \"Telegraph Range\" OR \"Tochquonyalla Range\" OR \"Tsaytut Spur\" OR \"Vital Range\" OR \"Western System\" OR \"Whitesail Range\" OR \"Windfall Hills\")\n\nTS=(\"Bulkley House\" OR \"Burns Lake\" OR \"Cheslatta\" OR \"Clemretta\" OR \"Colleymount\" OR \"Danskin\" OR \"Decker Lake\" OR \"Dog Creek\" OR \"Endako\" OR \"Fort Fraser\" OR \"Fort St. James\" OR \"Francois Lake\" OR \"Fraser Lake\" OR \"Grassy Plains\" OR \"Isle Pierre\" OR \"Leo Creek\" OR \"Mapes\" OR \"Marilla\" OR \"McDonalds Landing\" OR \"Middle River\" OR \"Miworth\" OR \"Mud River\" OR \"Nak'azdli\" OR \"Nautley\" OR \"Noralee\" OR \"Nulki\" OR \"Ootsa Lake\" OR \"Pinchi\" OR \"Pinchi Lake\" OR \"Punchaw\" OR \"Reid Lake\" OR \"Shady Valley\" OR \"Sinkut River\" OR \"Skins Lake\" OR \"Southbank\" OR \"Sowchea 3\" OR \"Stellako\" OR \"Stony Creek\" OR \"Sunnyside\" OR \"Tachie\" OR \"Takla Landing\" OR \"Takysie Lake\" OR \"Tatalrose\" OR \"Tatla't East\" OR \"Tchesinkut Lake\" OR \"Telachick\" OR \"Tintagel\" OR \"Vanderhoof\" OR \"Weneez\" OR \"Wet'suwet'en Village\" OR \"Wistaria\" OR \"Woyenne\" OR \"Yekooche\")\n\nTS=(\"Aird Creek\" OR \"Alf Creek\" OR \"Allen Creek\" OR \"Allin Creek\" OR \"Andrews Creek\" OR \"Angly Creek\" OR \"Ankwill Creek\" OR \"Arethusa Creek\" OR \"Aslin Creek\" OR \"Baker Creek\" OR \"Banguarel Creek\" OR \"Baptiste Creek\" OR \"Bates Creek\" OR \"Beach Creek\" OR \"Bearcub Creek\" OR \"Beaverdale Creek\" OR \"Beaverdam Creek\" OR \"Beaverley Creek\" OR \"Belisle Creek\" OR \"Belzile Creek\" OR \"Benoit Creek\" OR \"Big Bend Creek\" OR \"Bird Creek\" OR \"Bivouac Creek\" OR \"Blackburne Creek\" OR \"Blanchet River\" OR \"Bone Creek\" OR \"Breadalbane Creek\" OR \"Breeze Creek\" OR \"Brooks Creek\" OR \"Burnstead Creek\" OR \"Butcherflats Creek\" OR \"Butterfield Creek\" OR \"Cabin Creek\" OR \"Campbell Creek\" OR \"Camsell Creek\" OR \"Capoose Creek\" OR \"Chedakuz Creek\" OR \"Chehischic Creek\" OR \"Chelaslie River\" OR \"Cheskwa Creek\" OR \"Cheslatta River\" OR \"Chezko River\" OR \"Chikamin Creek\" OR \"Chilako River\" OR \"Chilco Creek\" OR \"Chillo Creek\" OR \"Chinohchey Creek\" OR \"Chowsunkut Creek\" OR \"Clarke Creek\" OR \"Clatlatiently Creek\" OR \"Clear Creek\" OR \"Cluculz Creek\" OR \"Coles Creek\" OR \"Colley Creek\" OR \"Comb Creek\" OR \"Cordella Creek\" OR \"Corkscrew Creek\" OR \"Cranberry Creek\" OR \"Cripple Creek\" OR \"Croft Creek\" OR \"Cummins Creek\" OR \"Cutoff Creek\" OR \"Dahl Creek\" OR \"Dan Miner Creek\" OR \"Davidson Creek\" OR \"Decker Creek\" OR \"Dodd Creek\" OR \"Dog Creek\" OR \"Dorman Creek\" OR \"Driftwood River\" OR \"Dust Creek\" OR \"Eagle Creek\" OR \"East Erhorn Creek\" OR \"East Moxley Creek\" OR \"East Murray Creek\" OR \"East Negaard Creek\" OR \"East Side Creek\" OR \"Eastern Creek\" OR \"Ed Creek\" OR \"Eden Creek\" OR \"Endako River\" OR \"Engen Creek\" OR \"Engstrom Creek\" OR \"Entiako River\" OR \"Erhorn Creek\" OR \"Esker Creek\" OR \"Evans Creek\" OR \"Fawnie Creek\" OR \"Fifteen Creek\" OR \"Finger Creek\" OR \"Fleming Creek\" OR \"Foster Creek\" OR \"Four Mile Creek\" OR \"Frypan Creek\" OR \"Fyfe Creek\" OR \"Garvin Creek\" OR \"Gauvin Creek\" OR \"Gerow Creek\" OR \"Gesul Buhn Creek\" OR \"Gilbert Creek\" OR \"Gloyazikut Creek\" OR \"Goldie Creek\" OR \"Goodwin Creek\" OR \"Graham Creek\" OR \"Gravel Creek\" OR \"Greer Creek\" OR \"Gregg Creek\" OR \"Grostete Creek\" OR \"Guyishton Creek\" OR \"Halsey Creek\" OR \"Hatdudatehl Creek\" OR \"Hautête Creek\" OR \"Hawley Creek\" OR \"Henkel Creek\" OR \"Hogsback Creek\" OR \"Hudson Bay Creek\" OR \"Hulatt Creek\" OR \"Hutchison Creek\" OR \"Hyman Creek\" OR \"Inzana Creek\" OR \"Isaac Creek\" OR \"Jack Weekes Creek\" OR \"Janzê Creek\" OR \"Kasalka Creek\" OR \"Kazchek Creek\" OR \"Kec Creek\" OR \"Kellogg Creek\" OR \"Khai Creek\" OR \"Kinowsa Creek\" OR \"Kivi Creek\" OR \"Kleedlee Creek\" OR \"Klinsake Creek\" OR \"Kloch Creek\" OR \"Kluk Creek\" OR \"Knapp Creek\" OR \"Knight Creek\" OR \"Kuzkwa River\" OR \"Lakes Creek\" OR \"Laventie Creek\" OR \"Lavoie Creek\" OR \"Leduc Creek\" OR \"Leigh Creek\" OR \"Leo Creek\" OR \"Leona Creek\" OR \"Little Bobtail Creek\" OR \"Lovell Creek\" OR \"Lucas Creek\" OR \"Macdougall Creek\" OR \"MacIvor Creek\" OR \"Maclaing Creek\" OR \"Maltby Creek\" OR \"Mandalay Creek\" OR \"Marie Creek\" OR \"Martens Creek\" OR \"Mathews Creek\" OR \"McCuish Creek\" OR \"McDonald Creek\" OR \"McIntosh Creek\" OR \"McKay Creek\" OR \"McKenzie Creek\" OR \"McMillan Creek\" OR \"Michel Creek\" OR \"Micks Creek\" OR \"Middle River\" OR \"Millard Creek\" OR \"Moss Creek\" OR \"Moxley Creek\" OR \"Mudhole Creek\" OR \"Murray Creek\" OR \"Nadina River\" OR \"Nahounli Creek\" OR \"Nancut Creek\" OR \"Nankuz Creek\" OR \"Natazutlo Creek\" OR \"Nechako River\" OR \"Necoslie River\" OR \"Negaard Creek\" OR \"Neuco Creek\" OR \"Nielsp Creek\" OR \"Nine Mile Creek\" OR \"Nithi River\" OR \"Nizik Creek\" OR \"Norman Creek\" OR \"North Stony Creek\" OR \"O'Ne-ell Creek\" OR \"Ocock River\" OR \"Ohr Creek\" OR \"Olie Creek\" OR \"Ormond Creek\" OR \"Parkland Creek\" OR \"Parrott Creek\" OR \"Paula Creek\" OR \"Peace Creek\" OR \"Perry Creek\" OR \"Peta Creek\" OR \"Peter Aleck Creek\" OR \"Phillips Creek\" OR \"Pinchi Creek\" OR \"Pitka Creek\" OR \"Poplar Creek\" OR \"Powder House Creek\" OR \"Prairie Meadow Creek\" OR \"Preston Creek\" OR \"Puttah Creek\" OR \"Ramsay Creek\" OR \"Redmond Creek\" OR \"Relief Creek\" OR \"Rentoul Creek\" OR \"Rhine Creek\" OR \"Robertson Creek\" OR \"Rubyrock Creek\" OR \"Sakeniche River\" OR \"Sam Ross Creek\" OR \"Sandifer Creek\" OR \"Sauls Creek\" OR \"Saxton Creek\" OR \"Schjelderup Creek\" OR \"Shelford Creek\" OR \"Sheraton Creek\" OR \"Shillestead Brook\" OR \"Short Creek\" OR \"Shotgun Creek\" OR \"Shovel Creek\" OR \"Sibola Creek\" OR \"Sidney Creek\" OR \"Sinkut River\" OR \"Sinta Creek\" OR \"Sitlika Creek\" OR \"Small Trout Creek\" OR \"Smith Creek\" OR \"Snodgrass Creek\" OR \"Sob Creek\" OR \"South Creek\" OR \"South Goldie Creek\" OR \"Sowchea Creek\" OR \"Specularite Creek\" OR \"Spencha Creek\" OR \"St. George Creek\" OR \"St. Thomas River\" OR \"Stearns Creek\" OR \"Stellako River\" OR \"Stern Creek\" OR \"Stony Creek\" OR \"Stuart River\" OR \"Swanson Creek\" OR \"Sweden Creek\" OR \"Sweetnam Creek\" OR \"Tachick Creek\" OR \"Tachie River\" OR \"Tachintelachick Creek\" OR \"Tagetochlain Creek\" OR \"Taginchil Creek\" OR \"Tahultzu Creek\" OR \"Takatoot Creek\" OR \"Takysie Creek\" OR \"Targe Creek\" OR \"Tarnezell Creek\" OR \"Taslincheko Creek\" OR \"Tatalaska Creek\" OR \"Tatalrose Creek\" OR \"Tatin Creek\" OR \"Tatsutnai Creek\" OR \"Tatuk Creek\" OR \"Tchesinkut Creek\" OR \"Tesla Creek\" OR \"Tetachuck River\" OR \"Tezzeron Creek\" OR \"Tibbets Creek\" OR \"Tildesley Creek\" OR \"Tintagel Creek\" OR \"Tliti Creek\" OR \"Tlutlias Creek\" OR \"Totem Pole Creek\" OR \"Trankle Creek\" OR \"Tritt Creek\" OR \"Troitsa Creek\" OR \"Tsah Creek\" OR \"Tsilcoh River\" OR \"Tsitsutl Creek\" OR \"Tultsau Creek\" OR \"Ucausley Creek\" OR \"Uncha Creek\" OR \"Upper Moss Creek\" OR \"Van Decar Creek\" OR \"Van Lear Creek\" OR \"Van Tine Creek\" OR \"Wardrop Creek\" OR \"Webber Creek\" OR \"Wells Creek\" OR \"West Engen Creek\" OR \"West Tarnezell Creek\" OR \"Whitefish Creek\" OR \"Whiting Creek\" OR \"Wilhelmsen Creek\" OR \"Willowy Creek\" OR \"Wynkes Creek\" OR \"Zelkwas Creek\")\n\n#1 OR #2 OR #3 OR #4 OR #5 OR #6\n\nALL=(\"British Columbia\" OR \"Canada\")\n\n#7 AND #8\n\nFor a yearly slice, intersect the final set with the chosen publication year. For example, use #9 AND PY=2025. Keep an unrestricted run for late indexing. Export full records with accession number, DOI, title, year, authors, keywords and abstract in RIS or CSV. Record the index editions, date, filters, count and all pages. Topic includes Keywords Plus. No language or year filter was added to the reconstruction.","publication":{"credit":"Parkes et al. (2024), PLOS Water, Figure 5e, CC BY 4.0. Annual publication counts extracted from the Figure5e worksheet.","source":"https://doi.org/10.1371/journal.pwat.0000263.s003","annual":{"1950":0,"1951":0,"1952":1,"1953":1,"1954":2,"1955":0,"1956":0,"1957":1,"1958":0,"1959":0,"1960":0,"1961":0,"1962":0,"1963":0,"1964":0,"1965":0,"1966":0,"1967":2,"1968":1,"1969":4,"1970":3,"1971":1,"1972":1,"1973":2,"1974":9,"1975":0,"1976":1,"1977":4,"1978":4,"1979":3,"1980":3,"1981":2,"1982":2,"1983":5,"1984":5,"1985":3,"1986":3,"1987":5,"1988":3,"1989":3,"1990":7,"1991":8,"1992":6,"1993":7,"1994":12,"1995":12,"1996":22,"1997":23,"1998":22,"1999":11,"2000":21,"2001":35,"2002":15,"2003":21,"2004":23,"2005":17,"2006":18,"2007":20,"2008":26,"2009":23,"2010":25,"2011":24,"2012":32,"2013":23,"2014":34,"2015":29,"2016":29,"2017":21,"2018":12,"2019":20,"2020":19,"2021":26,"2022":25,"2023":19}}}
+    </script>
+    <script>
+      "use strict";
+const $ = (id) => document.getElementById(id),
+  set = (id, value) => {
+    $(id).textContent = value;
+  };
+const DATA = JSON.parse($("data").textContent);
+const profileFields = [
+  "theme",
+  "methods",
+  "populations",
+  "studyArea",
+  "suggestedTerm",
+];
+const plain = (x) => String(x ?? "").trim();
+const norm = (x) =>
+  plain(x)
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+const doi = (x) =>
+  plain(x)
+    .toLowerCase()
+    .replace(/^(?:doi\s*:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/, "")
+    .trim();
+const validDoi = (x) => /^10\.\d{4,9}\/\S+$/i.test(x);
+const year = (x) => plain(x).match(/\b(?:1[6789]|20|21)\d{2}\b/)?.[0] || "";
+const num = (n) => n.toLocaleString("en-CA");
+function cues(r) {
+  const text = " " + norm(r.title + " " + r.evidence + " " + r.terms) + " ";
+  const matches = DATA.vocabulary.filter((term) =>
+    text.includes(" " + term[0] + " "),
+  );
+  if (!matches.length) return "";
+  return (
+    "Place names found locally · " +
+    matches.map((t) => t[1]).join(", ") +
+    ". Check the actual study area."
+  );
+}
+function standard(input, source = "") {
+  if (!input || typeof input !== "object")
+    throw Error("Expected a table of records.");
+  const r = Object.fromEntries(
+    Object.entries(input).map(([k, v]) => [norm(k), v]),
+  );
+  function val(...keys) {
+    for (const key of keys) {
+      let a = r[key];
+      if (Array.isArray(a)) a = a.join("; ");
+      if (plain(a)) return plain(a);
+    }
+    return "";
+  }
+  const title = val(
+    "title",
+    "article title",
+    "document title",
+    "ti",
+    "t1",
+    "dc title",
+  );
+  const d = doi(
+    val("doi", "di", "do", "prism doi", "digital object identifier"),
+  );
+  const raw = val(
+    "ut",
+    "uid",
+    "accession number",
+    "ut wos accession number",
+    "wos id",
+    "an",
+  ).toUpperCase();
+  const ut = /^WOS:[A-Z0-9._-]+$/.test(raw) ? raw : "";
+  const eid = val("eid", "scopus eid", "scopus id").toLowerCase();
+  const oa = val("oa", "openalex id", "openalex")
+    .replace(/^https?:\/\/openalex.org\//i, "")
+    .toUpperCase();
+  const entry = {
+    title,
+    doi: d,
+    ut,
+    eid: /^2-s2\.0-\d+$/.test(eid) ? eid : "",
+    oa: /^W\d+$/.test(oa) ? oa : "",
+    year: year(
+      val(
+        "year",
+        "publication year",
+        "py",
+        "y1",
+        "publication date",
+        "coverdate",
+        "prism coverdate",
+      ),
+    ),
+    authors: val(
+      "authors",
+      "author",
+      "au",
+      "a1",
+      "author full names",
+      "dc creator",
+    ),
+    journal: val(
+      "journal",
+      "publication title",
+      "source title",
+      "so",
+      "t2",
+      "jo",
+      "jf",
+      "prism publicationname",
+    ),
+    evidence: val("evidence", "abstract", "ab", "n2"),
+    source: source || val("source", "database", "db"),
+    type: val("type", "document type", "ty", "dt"),
+    terms: val("terms", "keywords", "kw", "de"),
+    note: val("note"),
+    caution: val("caution"),
+    signal: val("signal"),
+    language: val("language", "la"),
+    reference: val("reference"),
+    ...Object.fromEntries(profileFields.map((k) => [k, val(norm(k))])),
+  };
+  if (!entry.title && !ids(entry).length)
+    throw Error(
+      "A row has neither a recognized title nor a valid identifier. Check the input headers.",
+    );
+  return entry;
+}
+function ids(r) {
+  return [validDoi(r.doi) ? "doi:" + r.doi : "", r.ut, r.eid, r.oa].filter(
+    Boolean,
+  );
+}
+function bib(r) {
+  const t = norm(r.title),
+    first = norm(plain(r.authors).split(";")[0]);
+  return t.length >= 24 && first && r.year ? [t, r.year, first].join("|") : "";
+}
+function conflict(a, b) {
+  return ["doi", "ut", "eid", "oa"].some((k) => a[k] && b[k] && a[k] !== b[k]);
+}
+function parseTable(text) {
+  const sep = text.split(/\r?\n/)[0].includes("\t") ? "\t" : ",";
+  let quoted = false,
+    cell = "",
+    row = [],
+    rows = [];
+  for (let i = 0; i <= text.length; i++) {
+    const ch = i === text.length ? "\n" : text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else quoted = !quoted;
+    } else if (!quoted && (ch === sep || ch === "\n" || ch === "\r")) {
+      row.push(cell);
+      cell = "";
+      if (ch !== sep) {
+        if (row.some((c) => c.trim())) rows.push(row);
+        row = [];
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+      }
+    } else cell += ch;
+  }
+  if (quoted) throw Error("Unclosed quote in CSV.");
+  const headers = rows.shift()?.map(norm);
+  if (!headers || new Set(headers).size !== headers.length)
+    throw Error("Check the column headers.");
+  return rows.map((r, i) => {
+    if (r.length !== headers.length)
+      throw Error("Check the number of columns in row " + (i + 2) + ".");
+    return Object.fromEntries(headers.map((k, j) => [k, r[j]]));
+  });
+}
+function parseRIS(text) {
+  const archivedTypes = {
+    JFULL: "journalArticle",
+    GEN: "generic",
+    CONF: "conferenceProceedings",
+    MGZN: "magazineArticle",
+    THES: "thesis",
+    CHAP: "bookSection",
+    MPCT: "filmOrBroadcast",
+  };
+  let out = [],
+    row = {},
+    prev = "";
+  for (const line of text.split(/\r\n?|\n/)) {
+    let m = line.match(/^([A-Z0-9]{2})\s{1,3}-\s?(.*)$/);
+    if (!m) {
+      if (line.trim() && prev) row[prev] += " " + line.trim();
+      continue;
+    }
+    let [, k, v] = m;
+    if (k === "ER") {
+      out.push(row);
+      row = {};
+      prev = "";
+      continue;
+    }
+    // The archived Deduplicator export uses two TY tags per paper.
+    if (k === "TY" && row.TY && archivedTypes[row.TY] !== v.trim())
+      throw Error("Check RIS end markers.");
+    row[k] = row[k] && k !== "TY" ? row[k] + "; " + v : v;
+    prev = k;
+  }
+  if (Object.keys(row).length)
+    throw Error("Incomplete RIS record. Expected an ER end marker.");
+  return out;
+}
+function fileBody(text) {
+  // Tabs in the last row of a TSV represent real, empty columns.
+  return text.replace(/^\uFEFF/, "").replace(/^[ \r\n]+|[ \r\n]+$/g, "");
+}
+function readRecords(text, source) {
+  text = fileBody(text);
+  let rows;
+  if (/^[\[{]/.test(text)) {
+    let data = JSON.parse(text);
+    rows = Array.isArray(data) ? data : data.records;
+    if (
+      data.retrieved_results != null &&
+      data.retrieved_results !== rows?.length
+    )
+      throw Error(
+        "Retrieved result count differs from the records in the file.",
+      );
+  } else rows = /^TY\s+-/m.test(text) ? parseRIS(text) : parseTable(text);
+  if (!Array.isArray(rows) || !rows.length) throw Error("No records found.");
+  return rows.map((r) => {
+    const rec = standard(r, source);
+    rec.caution = [rec.caution, cues(rec)].filter(Boolean).join(" ");
+    return rec;
+  });
+}
+const actions = ["include", "exclude", "full text", "reopen"];
+function validateEvent(row) {
+  const r = standard(row);
+  const ev = {
+    ...r,
+    decision: plain(row.decision).toLowerCase(),
+    reason: plain(row.reason),
+    date: plain(row.date),
+    reviewer: plain(row.reviewer),
+    stage: plain(row.stage),
+  };
+  if (
+    !actions.includes(ev.decision) ||
+    !ev.reviewer ||
+    !ev.date ||
+    !ev.stage ||
+    (!ids(ev).length && !bib(ev)) ||
+    (ev.decision === "exclude" && !ev.reason)
+  )
+    throw Error(
+      "Invalid decision for " +
+        (r.title || r.doi) +
+        ". Check identifiers, decision, reviewer, date, stage and reason.",
+    );
+  return ev;
+}
+function ledgerFrom(text) {
+  text = fileBody(text);
+  const obj = /^[{\[]/.test(text) ? JSON.parse(text) : parseTable(text);
+  const list = Array.isArray(obj) ? obj : obj.events;
+  if (!Array.isArray(list))
+    throw Error("Expected a saved history or a reviewed CSV.");
+  if (!Array.isArray(obj) && obj.schema != null) {
+    if (obj.schema !== 1) throw Error("Unknown decision history version.");
+    return { ordered: true, rows: list.map(validateEvent) };
+  }
+  const reviewed = list.filter((e) => plain(e.decision)).map(validateEvent);
+  if (!reviewed.length)
+    throw Error(
+      "No explicit decisions found. Search results belong under Load search.",
+    );
+  // A reviewed table is not an ordered revision history.
+  const seen = index([]);
+  for (const ev of reviewed) {
+    checkImport(ev, seen);
+    ids(ev).forEach((k) => append(seen.strong, k, ev));
+    append(seen.title, norm(ev.title), ev);
+  }
+  return { ordered: false, rows: reviewed };
+}
+function checkImport(ev, prior) {
+  const shared = ids(ev).flatMap((k) => prior.strong.get(k) || []);
+  const fallback = (prior.title.get(norm(ev.title)) || []).filter(
+    (r) => (!ids(r).length || !ids(ev).length) && bib(ev) && bib(ev) === bib(r),
+  );
+  if (
+    [...shared, ...fallback].some(
+      (r) =>
+        conflict(r, ev) ||
+        r.decision !== ev.decision ||
+        ["reason", "stage", ...profileFields].some(
+          (k) => r[k] && r[k] !== ev[k],
+        ),
+    )
+  ) {
+    throw Error(
+      "Conflicting history for " +
+        (ev.title || recordKey(ev)) +
+        ". Save this history and reconcile the decisions before combining files.",
+    );
+  }
+}
+function newEvents(history, current) {
+  const serial = current.map((e) => JSON.stringify(e)),
+    known = new Set(serial);
+  // Only an exact continuation of our log can revise existing decisions.
+  if (
+    history.ordered &&
+    serial.every((s, i) => s === JSON.stringify(history.rows[i]))
+  )
+    return history.rows.slice(current.length);
+  const prior = index(lastDecisions(current)),
+    fresh = [];
+  for (const row of history.rows) {
+    const key = JSON.stringify(row);
+    if (known.has(key)) continue;
+    checkImport(row, prior);
+    known.add(key);
+    fresh.push(row);
+  }
+  return fresh;
+}
+function append(map, k, r) {
+  if (!k) return;
+  if (!map.has(k)) map.set(k, []);
+  map.get(k).push(r);
+}
+const base = DATA.known.map((r) => standard(r)),
+  byPortal = new Set(
+    DATA.portal
+      .flatMap(([d, t]) => [validDoi(d) ? d : "", norm(t)])
+      .filter(Boolean),
+  );
+function index(rows) {
+  const strong = new Map(),
+    title = new Map();
+  for (const r of rows) {
+    ids(r).forEach((k) => append(strong, k, r));
+    append(title, norm(r.title), r);
+  }
+  return { strong, title };
+}
+const library = index(base);
+const publicChanges = index(
+  (DATA.evidence?.additions || []).map((r) => standard(r)),
+);
+function match(r, idx, ambiguous = false) {
+  const found = [...new Set(ids(r).flatMap((k) => idx.strong.get(k) || []))];
+  const byTitle = idx.title.get(norm(r.title)) || [];
+  if (found.length) {
+    if (
+      found.length !== 1 ||
+      conflict(found[0], r) ||
+      (norm(found[0].title) !== norm(r.title) &&
+        byTitle.some((other) => conflict(other, r)))
+    )
+      return { warning: "Conflicting identifiers. Verify both records." };
+    return { row: found[0], via: "identifier" };
+  }
+  if (
+    !ambiguous &&
+    byTitle.length === 1 &&
+    bib(r) &&
+    bib(r) === bib(byTitle[0]) &&
+    !conflict(r, byTitle[0])
+  )
+    return { row: byTitle[0], via: "title, first author and year" };
+  return byTitle.length
+    ? {
+        warning:
+          "Matching title on file (" +
+          [byTitle[0].year, byTitle[0].authors, byTitle[0].doi]
+            .filter(Boolean)
+            .join(", ") +
+          "). Verify identity.",
+      }
+    : {};
+}
+function collapse(rows) {
+  const map = new Map(),
+    out = [];
+  for (const x of rows) {
+    const r = { ...x },
+      existing = [
+        ...new Set(
+          ids(r)
+            .map((k) => map.get(k))
+            .filter(Boolean),
+        ),
+      ];
+    if (
+      existing.length === 1 &&
+      !r.collision &&
+      !existing[0].collision &&
+      !conflict(existing[0], r)
+    ) {
+      const prior = existing[0];
+      for (const k of Object.keys(r)) if (!prior[k]) prior[k] = r[k];
+      prior.source = [...new Set([prior.source, r.source])]
+        .filter(Boolean)
+        .join(" / ");
+      ids(prior).forEach((k) => map.set(k, prior));
+      continue;
+    }
+    if (existing.length) {
+      for (const item of [...existing, r]) item.collision = true;
+    }
+    out.push(r);
+    ids(r).forEach((k) => map.set(k, r));
+  }
+  return out;
+}
+const recordKey = (r) => ids(r)[0] || bib(r);
+function lastDecisions(events) {
+  const latest = new Map();
+  const owner = new Map();
+  for (const e of events) {
+    const keys = [
+      ...new Set(
+        ids(e)
+          .map((k) => owner.get(k))
+          .filter(Boolean),
+      ),
+    ];
+    // A reviewed bibliography can gain a stable identifier in a later run.
+    if (
+      !keys.length &&
+      ids(e).length &&
+      latest.has(bib(e)) &&
+      !ids(latest.get(bib(e))).length &&
+      !conflict(e, latest.get(bib(e)))
+    )
+      keys.push(bib(e));
+    // A second source can supply a DOI later. Keep the original accession as an alias.
+    const previous = keys.length === 1 ? latest.get(keys[0]) : null;
+    if (previous && !conflict(previous, e)) {
+      const updated = { ...e };
+      for (const name of [
+        "doi",
+        "ut",
+        "eid",
+        "oa",
+        "title",
+        "year",
+        "authors",
+        "journal",
+        "type",
+      ])
+        updated[name] ||= previous[name];
+      latest.set(keys[0], updated);
+      ids(updated).forEach((k) => owner.set(k, keys[0]));
+    } else {
+      const id = recordKey(e);
+      const unique =
+        ids(e).length && latest.has(id) ? id + "#" + latest.size : id;
+      latest.set(unique, e);
+      ids(e).forEach((k) => owner.set(k, unique));
+    }
+  }
+  return [...latest.values()];
+}
+function classify(rows, events, pilot, latest = lastDecisions(events)) {
+  const prior = index(latest);
+  const titles = new Map();
+  const bibliographies = new Map();
+  for (const r of rows) {
+    append(titles, norm(r.title), r);
+    append(bibliographies, bib(r), r);
+  }
+  return rows.map((r) => {
+    const ambiguous = bibliographies.get(bib(r))?.length > 1;
+    const old = match(r, library, ambiguous),
+      newer = match(r, publicChanges, ambiguous),
+      past = match(r, prior, ambiguous),
+      action = past.row?.decision;
+    let warning = old.warning || past.warning || "",
+      group = "";
+    if (byPortal.has(r.doi) || byPortal.has(norm(r.title)))
+      warning += " Possible portal overlap. Check the archived title or DOI.";
+    if (newer.row || newer.warning)
+      warning +=
+        " Possible additional public Zotero entry. Confirm scope and identity before reuse.";
+    if (titles.get(norm(r.title))?.length > 1)
+      warning += " Repeated title in this run. Verify versions.";
+    const collision = r.collision || (ambiguous && !ids(r).length);
+    if (collision || (old.row && action === "exclude")) {
+      group = "Check matches";
+      warning += " Conflicting records or decisions. Check manually.";
+    } else if (
+      past.warning ||
+      ((old.warning || newer.row || newer.warning) && !action)
+    ) {
+      group = "Check matches";
+    } else if (action === "include" || action === "exclude") group = "Decided";
+    else if (action === "full text") group = "Full text";
+    else if (old.row && action !== "reopen") group = "In library";
+    else if (!pilot) group = warning && !action ? "Check matches" : "To review";
+    else if (r.signal === "Provider only") group = "Check source";
+    else if (r.signal === "Unverified") group = "Unverified";
+    else if (!["article", "data-paper"].includes(r.type))
+      group = "Other formats";
+    else group = r.signal === "Nechako" ? "Start here" : "Other places";
+    return {
+      ...r,
+      collision,
+      group,
+      warning: warning.trim(),
+      prior: past.row,
+      via: past.via || old.via || "",
+    };
+  });
+}
+const server = DATA.server;
+let events = server?.events.map(validateEvent) || [],
+  pilot = true,
+  showHistory = false,
+  incoming = DATA.rows,
+  rows = [],
+  visible = [],
+  group = "Start here",
+  page = 0,
+  active,
+  dirty = false;
+const LIMIT = 36;
+const labels = {
+  "Check source":
+    "The provider found these records, but the available fields do not show a place name. Check the original abstract and keywords.",
+  "Start here":
+    "Articles and data papers mentioning Nechako in the available title or abstract. These are candidates for review.",
+  "Other places":
+    "Articles and data papers matching another place name. Common names and locations outside the watershed need a closer look.",
+  "Other formats":
+    "Other materials with a place match, including theses, reports and datasets. Check eligibility separately.",
+  Unverified:
+    "No literal place name in the metadata available here. Broad word matching or missing abstracts can explain a hit. No rejection has been recorded.",
+  "Check matches":
+    "Overlaps, weak matches or conflicting identifiers. Check each one before reusing a decision.",
+  "To review":
+    "No match to a recorded decision or the baseline. Watch for spelling changes and incomplete metadata.",
+  "Full text":
+    "Open questions requiring additional reading. These records stay active across runs.",
+  Decided:
+    "Matches to explicitly recorded decisions. Select a paper to inspect or reopen it.",
+  "In library":
+    "Matches to the April 2024 library. A library match does not establish a historical screening reason.",
+};
+const mainSource = DATA.rows.some((r) => r.ut) ? "ut" : "";
+const sourceLabels = {
+  "": "All databases",
+  ut: "Web of Science",
+  eid: "Scopus",
+  oa: "OpenAlex",
+  crossref: "Crossref",
+};
+const belongs = (r, k) =>
+  !k || Boolean(k === "crossref" ? r.source?.includes("Crossref") : r[k]);
+for (const [key, name] of Object.entries(sourceLabels)) {
+  const count = DATA.rows.filter((r) => belongs(r, key)).length;
+  if (count) $("source").add(new Option(name + " (" + num(count) + ")", key));
+}
+$("source").value = mainSource;
+$("source").onchange = () => refresh(true);
+function groups() {
+  return [
+    ...(pilot && !showHistory && !$("source").value
+      ? [
+          "Start here",
+          "Other places",
+          "Other formats",
+          ...(rows.some((r) => r.group === "Check source")
+            ? ["Check source"]
+            : []),
+          "Unverified",
+        ]
+      : ["To review"]),
+    "Check matches",
+    "Full text",
+    "Decided",
+    "In library",
+  ];
+}
+function resetGroup(name) {
+  group = name;
+  page = 0;
+  $("filter").value = "";
+  $("years").value = "";
+  render();
+}
+function refresh(reset = false) {
+  const latest = lastDecisions(events);
+  const open = latest.filter(
+    (r) => r.decision === "full text" || r.decision === "reopen",
+  ).length;
+  $("historyView").hidden = !latest.length;
+  $("historyHelp").hidden = !showHistory;
+  $("historyView").setAttribute("aria-pressed", String(showHistory));
+  set(
+    "historyView",
+    showHistory
+      ? "Return to current batch"
+      : "Review history · " +
+          num(latest.length) +
+          " records · " +
+          num(open) +
+          " open",
+  );
+  const lens = pilot && !showHistory ? $("source").value : "";
+  $("lenses").hidden = showHistory || !pilot || !DATA.rows.length;
+  const batch = showHistory
+    ? latest
+    : collapse(incoming.filter((r) => belongs(r, lens)));
+  rows = classify(batch, events, pilot && !lens && !showHistory, latest);
+  set(
+    "remaining",
+    num(
+      rows.filter((r) => !["In library", "Decided"].includes(r.group)).length,
+    ) + " pending, including identity and full-text checks",
+  );
+  const ys = [...new Set(rows.map((r) => r.year || "Unknown"))]
+    .sort()
+    .reverse();
+  const saved = $("years").value;
+  $("years").replaceChildren(
+    new Option("All years", ""),
+    ...ys.map((y) => new Option(y, y)),
+  );
+  if (!reset && ys.includes(saved)) $("years").value = saved;
+  const empty = !showHistory && pilot && !DATA.summary.start;
+  $("intro").hidden = !empty;
+  for (const selector of [
+    ".summary",
+    "#collections",
+    ".tools",
+    "#legend",
+    ".workspace",
+  ]) {
+    document.querySelector(selector).hidden = empty;
+  }
+  set(
+    "heading",
+    showHistory
+      ? "Review history · all batches"
+      : pilot
+        ? "Search results · " + DATA.summary.start + " to " + DATA.summary.end
+        : (incoming === citedSources
+            ? "Parkes et al. · cited sources"
+            : incoming === publicAdditions
+              ? "Public Zotero · changes"
+              : "Imported search") +
+          " · " +
+          num(incoming.length) +
+          " records",
+  );
+  set(
+    "run",
+    num(rows.length) +
+      " distinct entries  /  " +
+      (lens || showHistory
+        ? ""
+        : num(
+            incoming.length -
+              rows.length +
+              (pilot
+                ? (DATA.summary.merged || 0) +
+                  (DATA.summary.openAlexRepeatHits || 0)
+                : 0),
+          ) + " merged  /  ") +
+      num(base.length) +
+      " library rows",
+  );
+  set(
+    "footer",
+    num(events.length) +
+      " decision events in this session. " +
+      (dirty
+        ? "Save your updated history before leaving."
+        : "The original library and search files are unchanged."),
+  );
+  $("pilot").hidden = pilot || showHistory;
+  set("pilot", DATA.summary.start ? "Return to latest run" : "Return to start");
+  $("audit").hidden = !pilot || showHistory || !DATA.summary.sources;
+  if (reset)
+    resetGroup(
+      (showHistory && rows.some((r) => r.group === "Full text")
+        ? "Full text"
+        : groups().find((g) => rows.some((r) => r.group === g))) || groups()[0],
+    );
+  else render();
+}
+function render() {
+  $("collections").replaceChildren();
+  for (const name of groups()) {
+    let b = document.createElement("button"),
+      n = document.createElement("b");
+    b.textContent = name;
+    n.textContent = num(rows.filter((r) => r.group === name).length);
+    b.prepend(n);
+    b.setAttribute("aria-pressed", String(group === name));
+    b.onclick = () => resetGroup(name);
+    $("collections").append(b);
+  }
+  const query = norm($("filter").value),
+    y = $("years").value;
+  visible = rows.filter(
+    (r) =>
+      r.group === group &&
+      (!y || (r.year || "Unknown") === y) &&
+      (!query ||
+        norm(
+          [
+            r.title,
+            r.terms,
+            r.doi,
+            r.authors,
+            r.journal,
+            r.ut,
+            r.oa,
+            r.source,
+            r.prior?.studyArea,
+            r.prior?.theme,
+            r.prior?.reason,
+          ].join(" "),
+        ).includes(query)),
+  );
+  page = Math.min(page, Math.max(0, Math.ceil(visible.length / LIMIT) - 1));
+  set("legend", labels[group]);
+  $("queue").replaceChildren();
+  const from = page * LIMIT,
+    to = Math.min(visible.length, from + LIMIT);
+  $("prev").disabled = !page;
+  $("next").disabled = to === visible.length;
+  $("export").disabled = !visible.length;
+  set(
+    "shown",
+    visible.length
+      ? from + 1 + "–" + to + " of " + num(visible.length)
+      : "No papers in this view",
+  );
+  for (const r of visible.slice(from, to)) {
+    const b = document.createElement("button"),
+      small = document.createElement("small");
+    small.textContent = [
+      r.year || "Year unknown",
+      r.prior?.decision || r.type,
+      r.terms?.slice(0, 56),
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    b.append(small, document.createTextNode(r.title || ids(r)[0]));
+    b.onclick = () => select(r);
+    $("queue").append(b);
+  }
+  if (!visible.length) {
+    const e = document.createElement("p");
+    e.className = "empty";
+    e.textContent = "Try another queue or clear the filters.";
+    $("queue").append(e);
+  }
+  select(visible.slice(from, to).includes(active) ? active : visible[from]);
+}
+function select(r) {
+  active = r;
+  $("detail").hidden = !r;
+  if (!r) return;
+  [...$("queue").children].forEach((b, i) =>
+    b.setAttribute("aria-current", String(visible[page * LIMIT + i] === r)),
+  );
+  set(
+    "context",
+    [r.year || "Year unknown", r.journal || r.type || "Research record"].join(
+      "   /   ",
+    ),
+  );
+  set("title", r.title || "Untitled record");
+  set(
+    "metadata",
+    [
+      r.authors,
+      r.source,
+      r.ut,
+      r.wos_year && r.year !== r.wos_year ? "WoS year " + r.wos_year : "",
+      r.eid,
+    ]
+      .filter(Boolean)
+      .join("  ·  "),
+  );
+  $("links").replaceChildren();
+  for (const [title, href] of [
+    [
+      /^\d{1,3}$/.test(r.reference) && "Paper reference " + r.reference,
+      "https://journals.plos.org/water/article?id=10.1371/journal.pwat.0000263#pwat.0000263.ref" +
+        String(r.reference).padStart(3, "0"),
+    ],
+    [validDoi(r.doi) && r.doi, "https://doi.org/" + r.doi],
+    [r.oa && "OpenAlex", "https://openalex.org/" + r.oa],
+    [
+      r.ut && "Web of Science",
+      "https://www.webofscience.com/wos/woscc/full-record/" + r.ut,
+    ],
+    [
+      r.eid && "Scopus",
+      "https://www.scopus.com/record/display.uri?eid=" +
+        encodeURIComponent(r.eid),
+    ],
+  ]) {
+    if (!title) continue;
+    let a = document.createElement("a");
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = title;
+    $("links").append(a, document.createTextNode("   "));
+  }
+  set(
+    "proof",
+    r.evidence ||
+      "No abstract excerpt available. Check the source before deciding.",
+  );
+  set("note", r.note ? "AI review note · " + r.note : "");
+  set(
+    "warning",
+    [
+      r.warning,
+      r.caution,
+      !recordKey(r)
+        ? "Missing a reliable key. Check identifiers before recording a decision."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+  const prev = r.prior;
+  set(
+    "voices",
+    [
+      r.via ? "Matched by " + r.via : "",
+      prev
+        ? [prev.decision, prev.reviewer, prev.date, prev.stage, prev.reason]
+            .filter(Boolean)
+            .join(" · ")
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" — "),
+  );
+  $("reason").value = "";
+  for (const field of profileFields)
+    $(field).value = prev?.[field] ?? r[field] ?? "";
+  document.querySelectorAll("[data-action]").forEach((b) => {
+    b.disabled =
+      !recordKey(r) || r.collision || (!prev && b.dataset.action === "reopen");
+  });
+}
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function quote(x) {
+  let y = plain(x);
+  if (/^[=+\-@]/.test(y)) y = "'" + y;
+  return '"' + y.replace(/"/g, '""') + '"';
+}
+function asCSV(
+  records,
+  columns = [
+    "title",
+    "year",
+    "wos_year",
+    "doi",
+    "ut",
+    "eid",
+    "oa",
+    "authors",
+    "journal",
+    "source",
+    "type",
+    "terms",
+    "language",
+    "group",
+    "warning",
+    "caution",
+    "evidence",
+    "note",
+    "decision",
+    "reviewer",
+    "stage",
+    "date",
+    "reason",
+    "reference",
+    ...profileFields,
+  ],
+) {
+  return (
+    "\uFEFF" +
+    [
+      columns.join(","),
+      ...records.map((r) =>
+        columns
+          .map((k) =>
+            quote(
+              profileFields.includes(k)
+                ? (r.prior?.[k] ?? r[k])
+                : (r[k] ?? r.prior?.[k]),
+            ),
+          )
+          .join(","),
+      ),
+    ].join("\r\n")
+  );
+}
+function message(s) {
+  set("msg", s);
+}
+function record(decision) {
+  let r = active;
+  if (!r) return;
+  const reason = $("reason").value.trim(),
+    reviewer = $("reviewer").value.trim();
+  if (!reviewer) {
+    message("Enter your name or initials.");
+    $("reviewer").focus();
+    return;
+  }
+  if (decision === "exclude" && !reason) {
+    message("Add the reason for exclusion so the decision can be reused.");
+    $("reason").focus();
+    return;
+  }
+  const pos = visible.indexOf(r);
+  let ev;
+  try {
+    ev = validateEvent({
+      ...r,
+      ...Object.fromEntries(profileFields.map((k) => [k, $(k).value.trim()])),
+      decision,
+      reviewer,
+      reason,
+      date: new Date().toISOString(),
+      stage: $("stage").value,
+    });
+    if (r.prior && !conflict(ev, r.prior)) {
+      for (const k of ["doi", "ut", "oa", "eid"]) ev[k] ||= r.prior[k];
+    }
+  } catch (err) {
+    message(err.message);
+    return;
+  }
+  events.push(ev);
+  dirty = true;
+  refresh();
+  syncHistory();
+  const next = visible[Math.min(pos, visible.length - 1)];
+  if (next) {
+    select(next);
+    $("queue")
+      .querySelector("[aria-current=true]")
+      ?.scrollIntoView({ block: "nearest" });
+  }
+  message(
+    "Recorded “" +
+      decision +
+      "” for " +
+      (r.title || r.doi).slice(0, 72) +
+      (server || DATA.practice ? "." : ". Save decisions to keep this change."),
+  );
+}
+document
+  .querySelectorAll("[data-action]")
+  .forEach((b) => (b.onclick = () => record(b.dataset.action)));
+$("filter").oninput = $("years").onchange = () => {
+  page = 0;
+  render();
+};
+$("prev").onclick = () => {
+  page--;
+  render();
+  $("queue").scrollTop = 0;
+};
+$("next").onclick = () => {
+  page++;
+  render();
+  $("queue").scrollTop = 0;
+};
+$("load").onclick = () => $("file").click();
+$("restore").onclick = () => $("ledger").click();
+$("historyView").onclick = () => {
+  showHistory = !showHistory;
+  refresh(true);
+  message("");
+};
+$("file").onchange = async () => {
+  try {
+    let next = [];
+    for (const f of $("file").files)
+      next = next.concat(readRecords(await f.text(), f.name));
+    if (!next.length) return;
+    showHistory = false;
+    pilot = false;
+    incoming = next;
+    refresh(true);
+    message(
+      "Search loaded. Check the record count against the database export. Decision history was retained.",
+    );
+  } catch (err) {
+    message("Search file could not be loaded. " + err.message);
+  } finally {
+    $("file").value = "";
+  }
+};
+$("ledger").onchange = async () => {
+  try {
+    const file = $("ledger").files[0];
+    if (!file) return;
+    const history = ledgerFrom(await file.text());
+    const fresh = newEvents(history, events);
+    if (
+      server &&
+      fresh.length &&
+      !confirm("Add " + fresh.length + " decisions to shared server history?")
+    )
+      return;
+    events.push(...fresh);
+    dirty =
+      dirty ||
+      (fresh.length > 0 &&
+        (!history.ordered || events.length > history.rows.length));
+    refresh(true);
+    syncHistory();
+    message(
+      "Loaded " +
+        num(fresh.length) +
+        " additional decisions. Current search rechecked.",
+    );
+  } catch (err) {
+    message("Decision file could not be loaded. " + err.message);
+  } finally {
+    $("ledger").value = "";
+  }
+};
+$("pilot").onclick = () => {
+  showHistory = false;
+  pilot = true;
+  incoming = DATA.rows;
+  refresh(true);
+  message("Decision history retained.");
+};
+$("backup").onclick = () => {
+  download(
+    "nechako-decisions.json",
+    JSON.stringify({ schema: 1, events }, null, 2),
+    "application/json",
+  );
+  dirty = false;
+  set(
+    "footer",
+    num(events.length) +
+      " decision events. Keep the downloaded history with your search exports.",
+  );
+  message(
+    "Download requested. Verify the JSON file is saved before you close the tab.",
+  );
+};
+$("export").onclick = () =>
+  download(
+    "nechako-" + group.toLowerCase().replace(/ /g, "-") + ".csv",
+    asCSV(visible),
+    "text/csv;charset=utf-8",
+  );
+window.addEventListener("beforeunload", (e) => {
+  if (dirty && !DATA.practice) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+const m = DATA.summary;
+const dbNames = {
+  openalex: "OpenAlex",
+  crossref: "Crossref",
+  wos: "Web of Science Starter",
+  scopus: "Scopus",
+};
+if (m.hits !== undefined) {
+  set(
+    "method",
+    "The regional OpenAlex search used " +
+      m.groups +
+      " groups of place terms with Canada or British Columbia in titles or abstracts. It returned " +
+      num(m.hits) +
+      " hits, or " +
+      num(m.regionalUnique) +
+      " distinct OpenAlex works. A Nechako search without the regional constraint added " +
+      m.supplementOnly +
+      ". This pilot differs from Web of Science Topic and All Fields.",
+  );
+} else
+  set(
+    "method",
+    "The WoS worksheet contains all six saved topic groups and the regional All Fields search. Keep your run dates and the unmodified export.",
+  );
+if (m.sources) {
+  const label = Object.entries(m.sources)
+    .map(
+      ([k, v]) =>
+        dbNames[k] +
+        " · " +
+        (v.status === "complete" ? num(v.hits) + " hits" : v.status),
+    )
+    .join("   /   ");
+  set(
+    "audit",
+    (m.incomplete ? "INCOMPLETE SEARCH · " : "") +
+      label +
+      (m.pageReuse ? " · Includes previously saved pages." : ""),
+  );
+}
+for (const [name, url] of Object.entries(DATA.resources || {})) {
+  if (!/^https:\/\/(?:docs|drive)\.google\.com\//.test(url)) continue;
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = name;
+  $("nav").append(link);
+}
+$("getQuery").onclick = () =>
+  download("WoS-search.txt", DATA.worksheet, "text/plain;charset=utf-8");
+$("choose").onclick = () => $("file").click();
+$("example").onclick = () => {
+  showHistory = false;
+  const demo = (title, year, author) =>
+    standard({
+      title: "Example · " + title,
+      year,
+      authors: author,
+      source: "Practice record",
+    });
+  const a = demo(
+    "Seasonal temperature variation in the Nechako watershed",
+    2025,
+    "Example, A",
+  );
+  a.ut = "WOS:EXAMPLE0001";
+  incoming = [
+    base.find((r) => validDoi(r.doi)),
+    a,
+    { ...a, source: "Second practice database" },
+    demo(
+      "Health and access to recreation near Fraser Lake",
+      2026,
+      "Example, B",
+    ),
+    demo("Community planning in the Vanderhoof area", 2024, "Example, C"),
+  ];
+  pilot = false;
+  refresh(true);
+  message(
+    "Practice batch · one archived paper, three fictional examples and one repeated ID. Reload to reset the practice session.",
+  );
+};
+async function post(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Nechako-Review": "1" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+let synced = events.length,
+  saving = false,
+  version = server?.version;
+async function syncHistory() {
+  if (!server || saving || synced === events.length) return;
+  saving = true;
+  dirty = true;
+  set("historyStatus", "Saving decisions…");
+  try {
+    while (synced < events.length) {
+      const next = events.slice(synced, synced + 250);
+      const answer = await post("/api/decisions", { version, events: next });
+      version = answer.version;
+      synced += next.length;
+    }
+    dirty = false;
+    set(
+      "historyStatus",
+      "Saved to the review server · " + num(version) + " decision events",
+    );
+    set("footer", "Download a JSON backup at any time.");
+  } catch (err) {
+    dirty = true;
+    set(
+      "historyStatus",
+      (err.message === "409"
+        ? "Another reviewer saved changes. "
+        : "Server save failed. ") +
+        "Download your history before reloading. Reconcile any conflicting decisions.",
+    );
+  } finally {
+    saving = false;
+  }
+}
+async function progress() {
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    if (!response.ok) throw Error();
+    const state = await response.json();
+    const running = state.status === "running",
+      ready = state.status === "ready" && state.run !== server.snapshot;
+    $("runNow").disabled = running;
+    $("reload").hidden = !ready;
+    set(
+      "progress",
+      ready || running || state.status === "failed" ? state.message : "",
+    );
+    if (running) setTimeout(progress, 3000);
+  } catch {
+    set(
+      "progress",
+      "Unable to read search status. Reload to check the current run.",
+    );
+  }
+}
+if (server) {
+  $("cloud").hidden = false;
+  $("cloud").open = true;
+  $("example").hidden = true;
+  set("backup", "Download history");
+  set(
+    "storage",
+    "Decisions sync to this server, including citation metadata. File imports alone stay in your browser. Use Download history to keep a backup.",
+  );
+  set("historyStatus", "Shared history · " + num(version) + " decision events");
+  $("start").value = m.start || "2024-01-01";
+  $("end").value = server.today;
+  $("start").max = server.today;
+  $("end").max = server.today;
+  for (const [name, label] of Object.entries(dbNames)) {
+    const field = document.createElement("label"),
+      box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = name;
+    box.disabled = !server.sources.includes(name);
+    box.checked =
+      !box.disabled && (!m.sources || m.sources[name]?.status === "complete");
+    field.append(
+      box,
+      document.createTextNode(
+        label + (box.disabled ? " (key unavailable)" : ""),
+      ),
+    );
+    $("options").append(field);
+  }
+  set(
+    "providerStatus",
+    "Only checked sources will run. A failed request keeps the current queue in place.",
+  );
+  $("reload").onclick = () => window.location.reload();
+  $("runNow").onclick = async () => {
+    const sources = [...$("options").querySelectorAll("input:checked")].map(
+      (el) => el.value,
+    );
+    if (!sources.length) {
+      set("progress", "Choose at least one source.");
+      return;
+    }
+    $("runNow").disabled = true;
+    try {
+      await post("/api/run", {
+        sources,
+        start: $("start").value,
+        end: $("end").value,
+      });
+      await progress();
+    } catch (err) {
+      $("runNow").disabled = false;
+      set(
+        "progress",
+        err.message === "409"
+          ? "A search is already running."
+          : "Could not start the search. Check dates and server access.",
+      );
+    }
+  };
+  progress();
+}
+const citedSources = (DATA.evidence?.citations || []).map((r) => standard(r));
+const publicAdditions = (DATA.evidence?.additions || []).map((r) =>
+  standard({
+    ...r,
+    source: "Public Zotero · " + r.key,
+    caution:
+      r.caution ||
+      "Compare the public library entry with the archive and the latest search.",
+  }),
+);
+const series = Object.entries(DATA.publication.annual).map(
+  ([year, published]) => {
+    const archive = base.filter((r) => r.year === year).length;
+    return { year, published, archive, difference: archive - published };
+  },
+);
+const scale = Math.max(...series.map((r) => r.archive), 1);
+for (const r of series) {
+  const bar = document.createElement("span");
+  bar.style.height = (100 * r.archive) / scale + "%";
+  bar.title =
+    r.year + " · archive " + r.archive + " / published " + r.published;
+  if (r.difference) bar.className = "diff";
+  $("trend").append(bar);
+}
+const gaps = series.filter((r) => r.difference);
+const totals = (field) => series.reduce((n, r) => n + r[field], 0);
+set(
+  "annualNote",
+  "1950–2023 · " +
+    totals("archive") +
+    " archive rows and " +
+    totals("published") +
+    " in Figure 5e. " +
+    base.filter((r) => r.year && r.year < "1950").length +
+    " earlier archive rows fall outside the figure.",
+);
+set(
+  "difference",
+  gaps.length
+    ? "Orange bars show differences. Archive / figure by year — " +
+        gaps
+          .map((r) => r.year + " (" + r.archive + " / " + r.published + ")")
+          .join(", ") +
+        ". Verify dates and duplicate versions."
+    : "All annual totals agree.",
+);
+$("getYears").onclick = () =>
+  download(
+    "nechako-years.csv",
+    asCSV(series, ["year", "archive", "published", "difference"]),
+    "text/csv;charset=utf-8",
+  );
+if (DATA.evidence) {
+  const e = DATA.evidence;
+  set(
+    "publicCheck",
+    e.checked.slice(0, 10) +
+      " UTC · " +
+      e.linked +
+      " archived rows matched out of " +
+      e.publicCount +
+      " public entries by title and year with compatible identifiers. " +
+      publicAdditions.length +
+      (publicAdditions.length === 1
+        ? " public entry needs checking."
+        : " public entries need checking.") +
+      (e.duplicateHints?.length
+        ? " Check possible duplicate records for " +
+          e.duplicateHints.map((d) => d.doi).join(", ") +
+          "."
+        : ""),
+  );
+  for (const [id, batch] of [
+    ["citations", citedSources],
+    ["changes", publicAdditions],
+  ]) {
+    $(id).hidden = !batch.length;
+    $(id).textContent += " (" + batch.length + ")";
+    $(id).onclick = () => {
+      showHistory = false;
+      incoming = batch;
+      pilot = false;
+      refresh(true);
+      $("study").open = false;
+      message(
+        id === "citations"
+          ? "Citations are leads. Verify the study area and source type. Correct incomplete metadata before reimporting records without a stable key."
+          : "Check these entries against the archive before recording any decision.",
+      );
+    };
+  }
+} else {
+  set(
+    "publicCheck",
+    "Use the evidence command in the operating guide to check the current public library and load all 125 cited sources.",
+  );
+}
+$("included").onclick = () => {
+  const latest = lastDecisions(events);
+  const accepted = classify(latest, events, false).filter(
+    (r) =>
+      r.group === "Decided" &&
+      r.decision === "include" &&
+      r.prior?.decision === "include",
+  );
+  if (!accepted.length) {
+    message("No confirmed inclusions are available to export.");
+    return;
+  }
+  const columns = [
+    "title",
+    "year",
+    "doi",
+    "ut",
+    "oa",
+    "eid",
+    "authors",
+    "journal",
+    "type",
+    "language",
+    "theme",
+    "methods",
+    "populations",
+    "studyArea",
+  ];
+  download(
+    "nechako-included-metadata.csv",
+    asCSV(accepted, columns),
+    "text/csv;charset=utf-8",
+  );
+  message(
+    num(accepted.length) +
+      " included records from all saved batches in this session. Verify metadata and locations before any upload.",
+  );
+};
+
+refresh(true);
+
+    </script>
+  <script>
+const practice=DATA.practice;
+document.title="Nechako · Annual review practice";
+document.querySelector("h1").textContent="Annual review practice";
+document.querySelector(".maker").textContent="Nechako watershed  /  Practice only";
+for(const id of ["load","restore","backup","pilot","export","nav","study","links","intro","footer","file","ledger"]){
+  $(id).style.setProperty("display","none","important");
+}
+set("storage","Practice only. Decisions stay in this page and disappear when you reset or close it.");
+const yearButtons=[];
+function round(i) {
+  const current=practice.batches[i];
+  incoming=current.rows.map(r=>standard(r));
+  pilot=false;
+  showHistory=false;
+  refresh(true);
+  set("scenario",current.guide);
+  message("");
+  yearButtons.forEach((b,k)=>{b.classList.toggle("main",i===k); b.setAttribute("aria-pressed",String(i===k));});
+}
+function restart() {
+  events=practice.history.map(validateEvent);
+  dirty=false;
+  $("reviewer").value="Practice reviewer";
+  $("stage").selectedIndex=0;
+  round(1);
+}
+for(const [i,item] of practice.batches.entries()){
+  const b=document.createElement("button");
+  b.textContent=item.year+" search";
+  b.onclick=()=>round(i);
+  yearButtons.push(b);
+  $("rounds").append(b);
+}
+const startAgain=document.createElement("button");
+startAgain.textContent="Reset practice";
+startAgain.onclick=restart;
+$("rounds").append(startAgain);
+restart();
+</script></body>
+</html>

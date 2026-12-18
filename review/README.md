@@ -2,6 +2,8 @@
 
 ## Screen a search
 
+Try the [annual practice exercise](Annual-practice.html) to see three fictional search years. It starts in 2028 with three prior decisions. Changes last until you close, reload or reset the practice tab. The [scenario report](SCENARIOS.md) records test inputs and limitations.
+
 Use the [standalone interface](Nechako-review.html) or open the generated HTML for a specific run. Select all new exports together using **Load search**. Loading a search replaces the displayed batch and retains decisions. On a server, an uploaded search remains in the current tab. Only records submitted as decisions enter server history.
 
 - RIS records should end with ER. The importer also handles the archived file with two TY tags per record.
@@ -11,6 +13,8 @@ Use the [standalone interface](Nechako-review.html) or open the generated HTML f
 - Check research conducted in the watershed and studies concerning people who currently or traditionally live there. A university affiliation alone is insufficient. Verify language and scope, and move uncertain cases to full text. The historic cutoff applied only to that review. Confirm possible duplicate uploads against current portal holdings.
 - **Save decisions** downloads a JSON history in offline mode. The server offers **Download history** as a backup. **Export view as CSV** exports every filtered row across pages, including the selected rows' latest decisions. It omits earlier revisions. A full-text request stays pending on subsequent matching runs.
 - Different records can share a title. Investigate conflicting IDs, uncertain dates, repeated titles, and records without stable keys. Correct ambiguous source metadata before reimport. Reconcile disagreements before combining reviewers' histories. Never import an inferred exclusion list as adjudicated decisions.
+- **Review history** shows the latest status per work across loaded decisions. The open count covers full-text requests and reopened decisions. Investigate **Check matches** separately. **Return to current batch** restores the selected search. Keep raw exports for records that have never had a decision. They cannot be recovered from decision history alone.
+- A JSON history that exactly extends the open history can carry revisions. A conflicting decision or incompatible identifier in a separate import stops the import. Keep both source files and reconcile before saving. If the server reports that another reviewer saved first, download your backup, reload and compare the changes.
 
 ## Check the paper and Zotero
 
@@ -67,7 +71,9 @@ For private research links, put a JSON object mapping short labels to Google Doc
 ```sh
 python -m pip install -r review/requirements-test.txt
 python review/standalone.py
+python review/practice.py
 python -m unittest discover -s review -v
+python review/test_scenarios.py
 python review/test_review.py results/annual/Nechako-review.html
 ```
 
