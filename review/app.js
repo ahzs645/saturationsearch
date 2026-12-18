@@ -1,0 +1,1137 @@
+"use strict";
+const $ = (id) => document.getElementById(id),
+  set = (id, value) => {
+    $(id).textContent = value;
+  };
+const DATA = JSON.parse($("data").textContent);
+const plain = (x) => String(x ?? "").trim();
+const norm = (x) =>
+  plain(x)
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+const doi = (x) =>
+  plain(x)
+    .toLowerCase()
+    .replace(/^(?:doi\s*:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/, "")
+    .trim();
+const validDoi = (x) => /^10\.\d{4,9}\/\S+$/i.test(x);
+const year = (x) => plain(x).match(/\b(?:1[6789]|20|21)\d{2}\b/)?.[0] || "";
+const num = (n) => n.toLocaleString("en-CA");
+function cues(r) {
+  const text = " " + norm(r.title + " " + r.evidence + " " + r.terms) + " ";
+  const matches = DATA.vocabulary.filter((term) =>
+    text.includes(" " + term[0] + " "),
+  );
+  if (!matches.length) return "";
+  return (
+    "Place names found locally · " +
+    matches.map((t) => t[1]).join(", ") +
+    ". Check the actual study area."
+  );
+}
+function standard(input, source = "") {
+  if (!input || typeof input !== "object")
+    throw Error("Expected a table of records.");
+  const r = Object.fromEntries(
+    Object.entries(input).map(([k, v]) => [norm(k), v]),
+  );
+  function val(...keys) {
+    for (const key of keys) {
+      let a = r[key];
+      if (Array.isArray(a)) a = a.join("; ");
+      if (plain(a)) return plain(a);
+    }
+    return "";
+  }
+  const title = val(
+    "title",
+    "article title",
+    "document title",
+    "ti",
+    "t1",
+    "dc title",
+  );
+  const d = doi(
+    val("doi", "di", "do", "prism doi", "digital object identifier"),
+  );
+  const raw = val(
+    "ut",
+    "uid",
+    "accession number",
+    "ut wos accession number",
+    "wos id",
+    "an",
+  ).toUpperCase();
+  const ut = /^WOS:[A-Z0-9._-]+$/.test(raw) ? raw : "";
+  const eid = val("eid", "scopus eid", "scopus id").toLowerCase();
+  const oa = val("oa", "openalex id", "openalex")
+    .replace(/^https?:\/\/openalex.org\//i, "")
+    .toUpperCase();
+  const entry = {
+    title,
+    doi: d,
+    ut,
+    eid: /^2-s2\.0-\d+$/.test(eid) ? eid : "",
+    oa: /^W\d+$/.test(oa) ? oa : "",
+    year: year(
+      val(
+        "year",
+        "publication year",
+        "py",
+        "y1",
+        "publication date",
+        "coverdate",
+        "prism coverdate",
+      ),
+    ),
+    authors: val(
+      "authors",
+      "author",
+      "au",
+      "a1",
+      "author full names",
+      "dc creator",
+    ),
+    journal: val(
+      "journal",
+      "publication title",
+      "source title",
+      "so",
+      "t2",
+      "jo",
+      "jf",
+      "prism publicationname",
+    ),
+    evidence: val("evidence", "abstract", "ab", "n2"),
+    source: source || val("source", "database", "db"),
+    type: val("type", "document type", "ty", "dt"),
+    terms: val("terms", "keywords", "kw", "de"),
+    note: val("note"),
+    caution: val("caution"),
+    signal: val("signal"),
+    language: val("language", "la"),
+  };
+  if (!entry.title && !ids(entry).length)
+    throw Error(
+      "A row has neither a recognized title nor a valid identifier. Check the input headers.",
+    );
+  return entry;
+}
+function ids(r) {
+  return [validDoi(r.doi) ? "doi:" + r.doi : "", r.ut, r.eid, r.oa].filter(
+    Boolean,
+  );
+}
+function bib(r) {
+  const t = norm(r.title),
+    first = norm(plain(r.authors).split(";")[0]);
+  return t.length >= 24 && first && r.year ? [t, r.year, first].join("|") : "";
+}
+function conflict(a, b) {
+  return ["doi", "ut", "eid", "oa"].some((k) => a[k] && b[k] && a[k] !== b[k]);
+}
+function parseTable(text) {
+  const sep = text.split(/\r?\n/)[0].includes("\t") ? "\t" : ",";
+  let quoted = false,
+    cell = "",
+    row = [],
+    rows = [];
+  for (let i = 0; i <= text.length; i++) {
+    const ch = i === text.length ? "\n" : text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else quoted = !quoted;
+    } else if (!quoted && (ch === sep || ch === "\n" || ch === "\r")) {
+      row.push(cell);
+      cell = "";
+      if (ch !== sep) {
+        if (row.some((c) => c.trim())) rows.push(row);
+        row = [];
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+      }
+    } else cell += ch;
+  }
+  if (quoted) throw Error("Unclosed quote in CSV.");
+  const headers = rows.shift()?.map(norm);
+  if (!headers || new Set(headers).size !== headers.length)
+    throw Error("Check the column headers.");
+  return rows.map((r, i) => {
+    if (r.length !== headers.length)
+      throw Error("Check the number of columns in row " + (i + 2) + ".");
+    return Object.fromEntries(headers.map((k, j) => [k, r[j]]));
+  });
+}
+function parseRIS(text) {
+  let out = [],
+    row = {},
+    prev = "";
+  for (const line of text.split(/\r\n?|\n/)) {
+    let m = line.match(/^([A-Z0-9]{2})\s{1,3}-\s?(.*)$/);
+    if (!m) {
+      if (line.trim() && prev) row[prev] += " " + line.trim();
+      continue;
+    }
+    let [, k, v] = m;
+    if (k === "ER") {
+      out.push(row);
+      row = {};
+      prev = "";
+      continue;
+    }
+    // The archived Deduplicator export uses two TY tags per paper.
+    if (k === "TY" && row.TY && row.TY !== "JFULL" && row.TI && row.PY)
+      throw Error("Check RIS end markers.");
+    row[k] = row[k] && k !== "TY" ? row[k] + "; " + v : v;
+    prev = k;
+  }
+  if (Object.keys(row).length)
+    throw Error("Incomplete RIS record. Expected an ER end marker.");
+  return out;
+}
+function readRecords(text, source) {
+  text = text.replace(/^\uFEFF/, "").trim();
+  let rows;
+  if (/^[\[{]/.test(text)) {
+    let data = JSON.parse(text);
+    rows = Array.isArray(data) ? data : data.records;
+    if (
+      data.retrieved_results != null &&
+      data.retrieved_results !== rows?.length
+    )
+      throw Error(
+        "Retrieved result count differs from the records in the file.",
+      );
+  } else rows = /^TY\s+-/m.test(text) ? parseRIS(text) : parseTable(text);
+  if (!Array.isArray(rows) || !rows.length) throw Error("No records found.");
+  return rows.map((r) => {
+    const rec = standard(r, source);
+    rec.caution = [rec.caution, cues(rec)].filter(Boolean).join(" ");
+    return rec;
+  });
+}
+const actions = ["include", "exclude", "full text", "reopen"];
+function validateEvent(row) {
+  const r = standard(row);
+  const ev = {
+    ...r,
+    decision: plain(row.decision).toLowerCase(),
+    reason: plain(row.reason),
+    date: plain(row.date),
+    reviewer: plain(row.reviewer),
+    stage: plain(row.stage),
+  };
+  if (
+    !actions.includes(ev.decision) ||
+    !ev.reviewer ||
+    !ev.date ||
+    !ev.stage ||
+    (!ids(ev).length && !bib(ev)) ||
+    (ev.decision === "exclude" && !ev.reason)
+  )
+    throw Error(
+      "Invalid decision for " +
+        (r.title || r.doi) +
+        ". Check identifiers, decision, reviewer, date, stage and reason.",
+    );
+  return ev;
+}
+function ledgerFrom(text) {
+  text = text.replace(/^\uFEFF/, "").trim();
+  const obj = /^[{\[]/.test(text) ? JSON.parse(text) : parseTable(text);
+  const list = Array.isArray(obj) ? obj : obj.events;
+  if (!Array.isArray(list))
+    throw Error("Expected a saved history or a reviewed CSV.");
+  if (!Array.isArray(obj) && obj.schema === 1) return list.map(validateEvent);
+  const reviewed = list.filter((e) => plain(e.decision)).map(validateEvent);
+  if (!reviewed.length)
+    throw Error(
+      "No explicit decisions found. Search results belong under Load search.",
+    );
+  const keys = new Map();
+  for (const ev of reviewed) {
+    for (const key of ids(ev).length ? ids(ev) : [bib(ev)]) {
+      if (keys.has(key) && keys.get(key) !== ev.decision)
+        throw Error(
+          "Resolve conflicting decisions for " + key + " before import.",
+        );
+      keys.set(key, ev.decision);
+    }
+  }
+  return reviewed;
+}
+function append(map, k, r) {
+  if (!k) return;
+  if (!map.has(k)) map.set(k, []);
+  map.get(k).push(r);
+}
+const base = DATA.known.map((r) => standard(r)),
+  byPortal = new Set(
+    DATA.portal
+      .flatMap(([d, t]) => [validDoi(d) ? d : "", norm(t)])
+      .filter(Boolean),
+  );
+function index(rows) {
+  const strong = new Map(),
+    title = new Map();
+  for (const r of rows) {
+    ids(r).forEach((k) => append(strong, k, r));
+    append(title, norm(r.title), r);
+  }
+  return { strong, title };
+}
+const library = index(base);
+function match(r, idx) {
+  const found = [...new Set(ids(r).flatMap((k) => idx.strong.get(k) || []))];
+  const byTitle = idx.title.get(norm(r.title)) || [];
+  if (found.length) {
+    if (
+      found.length !== 1 ||
+      conflict(found[0], r) ||
+      byTitle.some((x) => x !== found[0] && conflict(x, r))
+    )
+      return { warning: "Conflicting identifiers. Verify both records." };
+    return { row: found[0], via: "identifier" };
+  }
+  if (
+    byTitle.length === 1 &&
+    bib(r) &&
+    bib(r) === bib(byTitle[0]) &&
+    !conflict(r, byTitle[0])
+  )
+    return { row: byTitle[0], via: "title, first author and year" };
+  return byTitle.length
+    ? {
+        warning:
+          "Matching title on file (" +
+          [byTitle[0].year, byTitle[0].authors, byTitle[0].doi]
+            .filter(Boolean)
+            .join(", ") +
+          "). Verify identity.",
+      }
+    : {};
+}
+function collapse(rows) {
+  const map = new Map(),
+    out = [];
+  for (const x of rows) {
+    const r = { ...x },
+      existing = [
+        ...new Set(
+          ids(r)
+            .map((k) => map.get(k))
+            .filter(Boolean),
+        ),
+      ];
+    if (
+      existing.length === 1 &&
+      !r.collision &&
+      !existing[0].collision &&
+      !conflict(existing[0], r)
+    ) {
+      const prior = existing[0];
+      for (const k of Object.keys(r)) if (!prior[k]) prior[k] = r[k];
+      prior.source = [...new Set([prior.source, r.source])]
+        .filter(Boolean)
+        .join(" / ");
+      ids(prior).forEach((k) => map.set(k, prior));
+      continue;
+    }
+    if (existing.length) {
+      for (const item of [...existing, r]) item.collision = true;
+    }
+    out.push(r);
+    ids(r).forEach((k) => map.set(k, r));
+  }
+  return out;
+}
+const recordKey = (r) => ids(r)[0] || bib(r);
+function classify(rows, events, pilot) {
+  const latest = new Map();
+  const owner = new Map();
+  for (const e of events) {
+    const keys = [
+      ...new Set(
+        ids(e)
+          .map((k) => owner.get(k))
+          .filter(Boolean),
+      ),
+    ];
+    // A second source can supply a DOI later. Keep the original accession as an alias.
+    const previous = keys.length === 1 ? latest.get(keys[0]) : null;
+    if (previous && !conflict(previous, e)) {
+      const updated = { ...e };
+      for (const name of ["doi", "ut", "eid", "oa"])
+        updated[name] ||= previous[name];
+      latest.set(keys[0], updated);
+      ids(updated).forEach((k) => owner.set(k, keys[0]));
+    } else {
+      const id = recordKey(e);
+      const unique =
+        ids(e).length && latest.has(id) ? id + "#" + latest.size : id;
+      latest.set(unique, e);
+      ids(e).forEach((k) => owner.set(k, unique));
+    }
+  }
+  const prior = index([...latest.values()]);
+  const titles = new Map();
+  for (const r of rows) append(titles, norm(r.title), r);
+  return rows.map((r) => {
+    const old = match(r, library),
+      past = match(r, prior),
+      action = past.row?.decision;
+    let warning = old.warning || past.warning || "",
+      group = "";
+    if (byPortal.has(r.doi) || byPortal.has(norm(r.title)))
+      warning += " Possible portal overlap. Check the archived title or DOI.";
+    if (titles.get(norm(r.title))?.length > 1)
+      warning += " Repeated title in this run. Verify versions.";
+    if (r.collision || (old.row && action === "exclude")) {
+      group = "Check matches";
+      warning += " Conflicting records or decisions. Check manually.";
+    } else if (past.warning || (old.warning && !action)) {
+      group = "Check matches";
+    } else if (action === "include" || action === "exclude") group = "Decided";
+    else if (action === "full text") group = "Full text";
+    else if (old.row && action !== "reopen") group = "In library";
+    else if (!pilot) group = warning && !action ? "Check matches" : "To review";
+    else if (r.signal === "Provider only") group = "Check source";
+    else if (r.signal === "Unverified") group = "Unverified";
+    else if (!["article", "data-paper"].includes(r.type))
+      group = "Other formats";
+    else group = r.signal === "Nechako" ? "Start here" : "Other places";
+    return {
+      ...r,
+      group,
+      warning: warning.trim(),
+      prior: past.row,
+      via: past.via || old.via || "",
+    };
+  });
+}
+const server = DATA.server;
+let events = server?.events.map(validateEvent) || [],
+  pilot = true,
+  incoming = DATA.rows,
+  rows = [],
+  visible = [],
+  group = "Start here",
+  page = 0,
+  active,
+  dirty = false;
+const LIMIT = 36;
+const labels = {
+  "Check source":
+    "The provider found these records, but the available fields do not show a place name. Check the original abstract and keywords.",
+  "Start here":
+    "Articles and data papers mentioning Nechako in the available title or abstract. These are candidates for review.",
+  "Other places":
+    "Articles and data papers matching another place name. Common names and locations outside the watershed need a closer look.",
+  "Other formats":
+    "Other materials with a place match, including theses, reports and datasets. Check eligibility separately.",
+  Unverified:
+    "No literal place name in the metadata available here. Broad word matching or missing abstracts can explain a hit. No rejection has been recorded.",
+  "Check matches":
+    "Overlaps, weak matches or conflicting identifiers. Check each one before reusing a decision.",
+  "To review":
+    "No match to a recorded decision or the baseline. Watch for spelling changes and incomplete metadata.",
+  "Full text":
+    "Open questions requiring additional reading. These records stay active across runs.",
+  Decided:
+    "Matches to explicitly recorded decisions. Select a paper to inspect or reopen it.",
+  "In library":
+    "Matches to the April 2024 library. A library match does not establish a historical screening reason.",
+};
+const mainSource = DATA.rows.some((r) => r.ut) ? "ut" : "";
+const sourceLabels = {
+  "": "All databases",
+  ut: "Web of Science",
+  eid: "Scopus",
+  oa: "OpenAlex",
+  crossref: "Crossref",
+};
+const belongs = (r, k) =>
+  !k || Boolean(k === "crossref" ? r.source?.includes("Crossref") : r[k]);
+for (const [key, name] of Object.entries(sourceLabels)) {
+  const count = DATA.rows.filter((r) => belongs(r, key)).length;
+  if (count) $("source").add(new Option(name + " (" + num(count) + ")", key));
+}
+$("source").value = mainSource;
+$("source").onchange = () => refresh(true);
+function groups() {
+  return [
+    ...(pilot && !$("source").value
+      ? [
+          "Start here",
+          "Other places",
+          "Other formats",
+          ...(rows.some((r) => r.group === "Check source")
+            ? ["Check source"]
+            : []),
+          "Unverified",
+        ]
+      : ["To review"]),
+    "Check matches",
+    "Full text",
+    "Decided",
+    "In library",
+  ];
+}
+function resetGroup(name) {
+  group = name;
+  page = 0;
+  $("filter").value = "";
+  $("years").value = "";
+  render();
+}
+function refresh(reset = false) {
+  const lens = pilot ? $("source").value : "";
+  $("lenses").hidden = !pilot || !DATA.rows.length;
+  const batch = collapse(incoming.filter((r) => belongs(r, lens)));
+  rows = classify(batch, events, pilot && !lens);
+  set(
+    "remaining",
+    num(
+      rows.filter((r) => !["In library", "Decided"].includes(r.group)).length,
+    ) + " pending, including identity and full-text checks",
+  );
+  const ys = [...new Set(rows.map((r) => r.year || "Unknown"))]
+    .sort()
+    .reverse();
+  const saved = $("years").value;
+  $("years").replaceChildren(
+    new Option("All years", ""),
+    ...ys.map((y) => new Option(y, y)),
+  );
+  if (!reset && ys.includes(saved)) $("years").value = saved;
+  const empty = pilot && !DATA.summary.start;
+  $("intro").hidden = !empty;
+  for (const selector of [
+    ".summary",
+    "#collections",
+    ".tools",
+    "#legend",
+    ".workspace",
+  ]) {
+    document.querySelector(selector).hidden = empty;
+  }
+  set(
+    "heading",
+    pilot
+      ? "Search results · " + DATA.summary.start + " to " + DATA.summary.end
+      : "Imported search · " + num(incoming.length) + " records",
+  );
+  set(
+    "run",
+    num(rows.length) +
+      " distinct entries  /  " +
+      (lens
+        ? ""
+        : num(
+            incoming.length -
+              rows.length +
+              (pilot
+                ? (DATA.summary.merged || 0) +
+                  (DATA.summary.openAlexRepeatHits || 0)
+                : 0),
+          ) + " merged  /  ") +
+      num(base.length) +
+      " library rows",
+  );
+  set(
+    "footer",
+    num(events.length) +
+      " decision events in this session. " +
+      (dirty
+        ? "Save your updated history before leaving."
+        : "The original library and search files are unchanged."),
+  );
+  $("pilot").hidden = pilot;
+  set("pilot", DATA.summary.start ? "Return to latest run" : "Return to start");
+  $("audit").hidden = !pilot || !DATA.summary.sources;
+  if (reset)
+    resetGroup(
+      groups().find((g) => rows.some((r) => r.group === g)) || groups()[0],
+    );
+  else render();
+}
+function render() {
+  $("collections").replaceChildren();
+  for (const name of groups()) {
+    let b = document.createElement("button"),
+      n = document.createElement("b");
+    b.textContent = name;
+    n.textContent = num(rows.filter((r) => r.group === name).length);
+    b.prepend(n);
+    b.setAttribute("aria-pressed", String(group === name));
+    b.onclick = () => resetGroup(name);
+    $("collections").append(b);
+  }
+  const query = norm($("filter").value),
+    y = $("years").value;
+  visible = rows.filter(
+    (r) =>
+      r.group === group &&
+      (!y || (r.year || "Unknown") === y) &&
+      (!query ||
+        norm(
+          [
+            r.title,
+            r.terms,
+            r.doi,
+            r.authors,
+            r.journal,
+            r.ut,
+            r.oa,
+            r.prior?.reason,
+          ].join(" "),
+        ).includes(query)),
+  );
+  page = Math.min(page, Math.max(0, Math.ceil(visible.length / LIMIT) - 1));
+  set("legend", labels[group]);
+  $("queue").replaceChildren();
+  const from = page * LIMIT,
+    to = Math.min(visible.length, from + LIMIT);
+  $("prev").disabled = !page;
+  $("next").disabled = to === visible.length;
+  $("export").disabled = !visible.length;
+  set(
+    "shown",
+    visible.length
+      ? from + 1 + "–" + to + " of " + num(visible.length)
+      : "No papers in this view",
+  );
+  for (const r of visible.slice(from, to)) {
+    const b = document.createElement("button"),
+      small = document.createElement("small");
+    small.textContent = [
+      r.year || "Year unknown",
+      r.prior?.decision || r.type,
+      r.terms?.slice(0, 56),
+    ]
+      .filter(Boolean)
+      .join("  ·  ");
+    b.append(small, document.createTextNode(r.title || ids(r)[0]));
+    b.onclick = () => select(r);
+    $("queue").append(b);
+  }
+  if (!visible.length) {
+    const e = document.createElement("p");
+    e.className = "empty";
+    e.textContent = "Try another queue or clear the filters.";
+    $("queue").append(e);
+  }
+  select(visible.slice(from, to).includes(active) ? active : visible[from]);
+}
+function select(r) {
+  active = r;
+  $("detail").hidden = !r;
+  if (!r) return;
+  [...$("queue").children].forEach((b, i) =>
+    b.setAttribute("aria-current", String(visible[page * LIMIT + i] === r)),
+  );
+  set(
+    "context",
+    [r.year || "Year unknown", r.journal || r.type || "Research record"].join(
+      "   /   ",
+    ),
+  );
+  set("title", r.title || "Untitled record");
+  set(
+    "metadata",
+    [
+      r.authors,
+      r.source,
+      r.ut,
+      r.wos_year && r.year !== r.wos_year ? "WoS year " + r.wos_year : "",
+      r.eid,
+    ]
+      .filter(Boolean)
+      .join("  ·  "),
+  );
+  $("links").replaceChildren();
+  for (const [title, href] of [
+    [validDoi(r.doi) && r.doi, "https://doi.org/" + r.doi],
+    [r.oa && "OpenAlex", "https://openalex.org/" + r.oa],
+    [
+      r.ut && "Web of Science",
+      "https://www.webofscience.com/wos/woscc/full-record/" + r.ut,
+    ],
+    [
+      r.eid && "Scopus",
+      "https://www.scopus.com/record/display.uri?eid=" +
+        encodeURIComponent(r.eid),
+    ],
+  ]) {
+    if (!title) continue;
+    let a = document.createElement("a");
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = title;
+    $("links").append(a, document.createTextNode("   "));
+  }
+  set(
+    "proof",
+    r.evidence ||
+      "No abstract excerpt available. Check the source before deciding.",
+  );
+  set("note", r.note ? "AI review note · " + r.note : "");
+  set(
+    "warning",
+    [
+      r.warning,
+      r.caution,
+      !recordKey(r)
+        ? "Missing a reliable key. Check identifiers before recording a decision."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+  const prev = r.prior;
+  set(
+    "voices",
+    [
+      r.via ? "Matched by " + r.via : "",
+      prev
+        ? [prev.decision, prev.reviewer, prev.date, prev.stage, prev.reason]
+            .filter(Boolean)
+            .join(" · ")
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" — "),
+  );
+  $("reason").value = "";
+  document.querySelectorAll("[data-action]").forEach((b) => {
+    b.disabled =
+      !recordKey(r) || r.collision || (!prev && b.dataset.action === "reopen");
+  });
+}
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function quote(x) {
+  let y = plain(x);
+  if (/^[=+\-@]/.test(y)) y = "'" + y;
+  return '"' + y.replace(/"/g, '""') + '"';
+}
+function asCSV(records) {
+  const columns = [
+    "title",
+    "year",
+    "wos_year",
+    "doi",
+    "ut",
+    "eid",
+    "oa",
+    "authors",
+    "journal",
+    "source",
+    "type",
+    "terms",
+    "language",
+    "group",
+    "warning",
+    "caution",
+    "evidence",
+    "note",
+    "decision",
+    "reviewer",
+    "stage",
+    "date",
+    "reason",
+  ];
+  return (
+    "\uFEFF" +
+    [
+      columns.join(","),
+      ...records.map((r) =>
+        columns.map((k) => quote(r[k] ?? r.prior?.[k] ?? "")).join(","),
+      ),
+    ].join("\r\n")
+  );
+}
+function message(s) {
+  set("msg", s);
+}
+function record(decision) {
+  let r = active;
+  if (!r) return;
+  const reason = $("reason").value.trim(),
+    reviewer = $("reviewer").value.trim();
+  if (!reviewer) {
+    message("Enter your name or initials.");
+    $("reviewer").focus();
+    return;
+  }
+  if (decision === "exclude" && !reason) {
+    message("Add the reason for exclusion so the decision can be reused.");
+    $("reason").focus();
+    return;
+  }
+  const pos = visible.indexOf(r);
+  let ev;
+  try {
+    ev = validateEvent({
+      ...r,
+      decision,
+      reviewer,
+      reason,
+      date: new Date().toISOString(),
+      stage: $("stage").value,
+    });
+  } catch (err) {
+    message(err.message);
+    return;
+  }
+  events.push(ev);
+  dirty = true;
+  refresh();
+  syncHistory();
+  const next = visible[Math.min(pos, visible.length - 1)];
+  if (next) {
+    select(next);
+    $("queue")
+      .querySelector("[aria-current=true]")
+      ?.scrollIntoView({ block: "nearest" });
+  }
+  message(
+    "Recorded “" +
+      decision +
+      "” for " +
+      (r.title || r.doi).slice(0, 72) +
+      (server ? "." : ". Save decisions to keep this change."),
+  );
+}
+document
+  .querySelectorAll("[data-action]")
+  .forEach((b) => (b.onclick = () => record(b.dataset.action)));
+$("filter").oninput = $("years").onchange = () => {
+  page = 0;
+  render();
+};
+$("prev").onclick = () => {
+  page--;
+  render();
+  $("queue").scrollTop = 0;
+};
+$("next").onclick = () => {
+  page++;
+  render();
+  $("queue").scrollTop = 0;
+};
+$("load").onclick = () => $("file").click();
+$("restore").onclick = () => $("ledger").click();
+$("file").onchange = async () => {
+  try {
+    let next = [];
+    for (const f of $("file").files)
+      next = next.concat(readRecords(await f.text(), f.name));
+    if (!next.length) return;
+    pilot = false;
+    incoming = next;
+    refresh(true);
+    message(
+      "Search loaded. Check the record count against the database export. Decision history was retained.",
+    );
+  } catch (err) {
+    message("Search file could not be loaded. " + err.message);
+  } finally {
+    $("file").value = "";
+  }
+};
+$("ledger").onchange = async () => {
+  try {
+    const file = $("ledger").files[0];
+    if (!file) return;
+    const additions = ledgerFrom(await file.text());
+    const known = new Set(events.map((e) => JSON.stringify(e)));
+    const fresh = additions.filter((e) => !known.has(JSON.stringify(e)));
+    const changed = new Map(events.map((e) => [recordKey(e), e]));
+    if (
+      fresh.some(
+        (e) =>
+          changed.has(recordKey(e)) &&
+          changed.get(recordKey(e)).decision !== e.decision,
+      )
+    )
+      throw Error(
+        "These decisions conflict with this session. Save this history and reconcile the files before combining them.",
+      );
+    if (
+      server &&
+      fresh.length &&
+      !confirm("Add " + fresh.length + " decisions to shared server history?")
+    )
+      return;
+    events.push(...fresh);
+    dirty = dirty || events.length > additions.length;
+    refresh(true);
+    syncHistory();
+    message(
+      "Loaded " +
+        num(fresh.length) +
+        " additional decisions. Current search rechecked.",
+    );
+  } catch (err) {
+    message("Decision file could not be loaded. " + err.message);
+  } finally {
+    $("ledger").value = "";
+  }
+};
+$("pilot").onclick = () => {
+  pilot = true;
+  incoming = DATA.rows;
+  refresh(true);
+  message("Decision history retained.");
+};
+$("backup").onclick = () => {
+  download(
+    "nechako-decisions.json",
+    JSON.stringify({ schema: 1, events }, null, 2),
+    "application/json",
+  );
+  dirty = false;
+  set(
+    "footer",
+    num(events.length) +
+      " decision events. Keep the downloaded history with your search exports.",
+  );
+  message(
+    "Download requested. Verify the JSON file is saved before you close the tab.",
+  );
+};
+$("export").onclick = () =>
+  download(
+    "nechako-" + group.toLowerCase().replace(/ /g, "-") + ".csv",
+    asCSV(visible),
+    "text/csv;charset=utf-8",
+  );
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+const m = DATA.summary;
+const dbNames = {
+  openalex: "OpenAlex",
+  crossref: "Crossref",
+  wos: "Web of Science Starter",
+  scopus: "Scopus",
+};
+if (m.hits !== undefined) {
+  set(
+    "method",
+    "The regional OpenAlex search used " +
+      m.groups +
+      " groups of place terms with Canada or British Columbia in titles or abstracts. It returned " +
+      num(m.hits) +
+      " hits, or " +
+      num(m.regionalUnique) +
+      " distinct OpenAlex works. A Nechako search without the regional constraint added " +
+      m.supplementOnly +
+      ". This pilot differs from Web of Science Topic and All Fields.",
+  );
+} else
+  set(
+    "method",
+    "The WoS worksheet contains all six saved topic groups and the regional All Fields search. Keep your run dates and the unmodified export.",
+  );
+if (m.sources) {
+  const label = Object.entries(m.sources)
+    .map(
+      ([k, v]) =>
+        dbNames[k] +
+        " · " +
+        (v.status === "complete" ? num(v.hits) + " hits" : v.status),
+    )
+    .join("   /   ");
+  set(
+    "audit",
+    (m.incomplete ? "INCOMPLETE SEARCH · " : "") +
+      label +
+      (m.pageReuse ? " · Includes previously saved pages." : ""),
+  );
+}
+for (const [name, url] of Object.entries(DATA.resources || {})) {
+  if (!/^https:\/\/(?:docs|drive)\.google\.com\//.test(url)) continue;
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = name;
+  $("nav").append(link);
+}
+$("getQuery").onclick = () =>
+  download("WoS-search.txt", DATA.worksheet, "text/plain;charset=utf-8");
+$("choose").onclick = () => $("file").click();
+$("example").onclick = () => {
+  const demo = (title, year, author) =>
+    standard({
+      title: "Example · " + title,
+      year,
+      authors: author,
+      source: "Practice record",
+    });
+  const a = demo(
+    "Seasonal temperature variation in the Nechako watershed",
+    2025,
+    "Example, A",
+  );
+  a.ut = "WOS:EXAMPLE0001";
+  incoming = [
+    base.find((r) => validDoi(r.doi)),
+    a,
+    { ...a, source: "Second practice database" },
+    demo(
+      "Health and access to recreation near Fraser Lake",
+      2026,
+      "Example, B",
+    ),
+    demo("Community planning in the Vanderhoof area", 2024, "Example, C"),
+  ];
+  pilot = false;
+  refresh(true);
+  message(
+    "Practice batch · one archived paper, three fictional examples and one repeated ID. Reload to reset the practice session.",
+  );
+};
+async function post(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Nechako-Review": "1" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+let synced = events.length,
+  saving = false,
+  version = server?.version;
+async function syncHistory() {
+  if (!server || saving || synced === events.length) return;
+  saving = true;
+  dirty = true;
+  set("historyStatus", "Saving decisions…");
+  try {
+    while (synced < events.length) {
+      const next = events.slice(synced, synced + 250);
+      const answer = await post("/api/decisions", { version, events: next });
+      version = answer.version;
+      synced += next.length;
+    }
+    dirty = false;
+    set(
+      "historyStatus",
+      "Saved to the review server · " + num(version) + " decision events",
+    );
+    set("footer", "Download a JSON backup at any time.");
+  } catch (err) {
+    dirty = true;
+    set(
+      "historyStatus",
+      (err.message === "409"
+        ? "Another reviewer saved changes. "
+        : "Server save failed. ") +
+        "Download your history before reloading. Reconcile any conflicting decisions.",
+    );
+  } finally {
+    saving = false;
+  }
+}
+async function progress() {
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    if (!response.ok) throw Error();
+    const state = await response.json();
+    const running = state.status === "running",
+      ready = state.status === "ready" && state.run !== server.snapshot;
+    $("runNow").disabled = running;
+    $("reload").hidden = !ready;
+    set(
+      "progress",
+      ready || running || state.status === "failed" ? state.message : "",
+    );
+    if (running) setTimeout(progress, 3000);
+  } catch {
+    set(
+      "progress",
+      "Unable to read search status. Reload to check the current run.",
+    );
+  }
+}
+if (server) {
+  $("cloud").hidden = false;
+  $("cloud").open = true;
+  $("example").hidden = true;
+  set("backup", "Download history");
+  set(
+    "storage",
+    "Decisions sync to this server, including citation metadata. File imports alone stay in your browser. Use Download history to keep a backup.",
+  );
+  set("historyStatus", "Shared history · " + num(version) + " decision events");
+  $("start").value = m.start || "2024-01-01";
+  $("end").value = server.today;
+  $("start").max = server.today;
+  $("end").max = server.today;
+  for (const [name, label] of Object.entries(dbNames)) {
+    const field = document.createElement("label"),
+      box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = name;
+    box.disabled = !server.sources.includes(name);
+    box.checked =
+      !box.disabled && (!m.sources || m.sources[name]?.status === "complete");
+    field.append(
+      box,
+      document.createTextNode(
+        label + (box.disabled ? " (key unavailable)" : ""),
+      ),
+    );
+    $("options").append(field);
+  }
+  set(
+    "providerStatus",
+    "Only checked sources will run. A failed request keeps the current queue in place.",
+  );
+  $("reload").onclick = () => window.location.reload();
+  $("runNow").onclick = async () => {
+    const sources = [...$("options").querySelectorAll("input:checked")].map(
+      (el) => el.value,
+    );
+    if (!sources.length) {
+      set("progress", "Choose at least one source.");
+      return;
+    }
+    $("runNow").disabled = true;
+    try {
+      await post("/api/run", {
+        sources,
+        start: $("start").value,
+        end: $("end").value,
+      });
+      await progress();
+    } catch (err) {
+      $("runNow").disabled = false;
+      set(
+        "progress",
+        err.message === "409"
+          ? "A search is already running."
+          : "Could not start the search. Check dates and server access.",
+      );
+    }
+  };
+  progress();
+}
+refresh(true);

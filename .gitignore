@@ -128,3 +128,14 @@ htmlcov/
 config_local.py
 settings_local.py
 local_settings.py
+# Reviewer state, local reference enrichment and imported exports
+.env.*
+!.env.example
+review/reference.json
+review/state/
+*.sqlite3
+*.sqlite3-*
+*.ris
+nechako-decisions*.json
+
+review/links.private.json
