@@ -43,3 +43,30 @@ The topic-only control over the same publication years yielded 810 distinct acce
 4. For each release, replay a known input and verify that prior decisions survive a save and reload. A 765-record archived RIS returned 744 library matches, 21 identity checks and zero newly surfaced records. A controlled set of 19 archived records and eight independently retrieved citations returned all eight for review. The earlier inferred-exclusions workflow surfaced zero under its original date settings. A separate synthetic rerun retained one inclusion, one exclusion and one full-text request, and showed one new work after duplicate removal.
 
 See [Review operations](README.md) for commands, input formats and backup procedures. Cite the original Nechako methodology, this software version and the databases used when reporting results. Keep private exports and reviewer identities outside the public repository.
+
+## Published protocol and additional sources
+
+[Parkes et al. (2024), PLOS Water](https://doi.org/10.1371/journal.pwat.0000263) describe four steps in the section on integrating knowledge through the Nechako Watershed Portal. The published total is 766 records since 1934. The article describes a broader collection than a single annual database query.
+
+| Published step | How to apply it here |
+| --- | --- |
+| Identify and deduplicate | Combine the English-language Web of Science place search with works known to researchers. The authors used DataBC names within the watershed and DistillerSR for duplicate identification. Inspect missed papers to improve the place list. Preserve original inputs and test proposed aliases separately. |
+| Share a bibliography | Compare the archived list with [public Zotero group 5510344](https://www.zotero.org/groups/5510344/nechako_watershed_saturation_search_public/library) before adding anything. Keep reviewer history private. The paper proposes annual updates. Verify the abstract against a full source export. A short search excerpt is insufficient. |
+| Describe the literature | Record the main Figure 6 theme (environment, community or health), methods and populations. Leave unknown values blank. These codes describe the literature and should not determine eligibility. |
+| Map approved records | Review the study area and existing portal holdings before preparing a spatial submission. Use metadata and approved public locations. The application does not post submissions, infer coordinates or share full articles. |
+
+The paper describes title and abstract retrieval at a high level. The detailed historical protocol specifies Topic and a regional All Fields condition. Keep both descriptions with the exact queries and index editions used. The paper also records an expert-led snowball search. Examining this paper's references is an additional way to identify leads. Its reference list cannot reconstruct that original sample or its exclusions.
+
+### Checks on 18 December 2026 UTC
+
+- The [S1 File](https://doi.org/10.1371/journal.pwat.0000263.s001) contains Box 1. The [S2 File](https://doi.org/10.1371/journal.pwat.0000263.s002) and [S1 Table](https://doi.org/10.1371/journal.pwat.0000263.s003) have identical Figure5e values for all 74 years. The [annual series](figure5e.json) reproduces those counts with attribution to Parkes et al., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These are aggregate observations. No item-level screening log appears in these supplements.
+- The series totals 761 for 1950–2023. Five archived records predate 1950, bringing the archive to 766. Archive counts compared with the figure are 2 vs 3 for 1979, 13 vs 12 for 1994, 18 vs 17 for 2005 and 17 vs 18 for 2006. Avoid editing dates to force agreement. Two 1994 Zotero entries point to [the same DOI](https://doi.org/10.1139/f94-096) through the publisher link and DOI field. This is a plausible explanation for one difference. It does not settle the others or the separate 748 vs 747 discrepancy.
+- The public library at version 135 contained 767 top-level items. All 766 archive rows matched on normalized title and year with compatible DOI metadata. The enriched comparison matched all 766 including the DOI field. The [additional record](https://doi.org/10.1186/s12913-024-11402-4) describes Queensland, Australia. Check its purpose before using it as an example of a missed local paper. No live records were changed.
+- The PLOS XML contains 125 numbered references. Crossref split number 54 into two fragments. The audit retains the original numbering. There were 19 DOI matches to public Zotero and three possible title matches. For five theses the UNBC object link connects the citation to its Zotero DOI. [McKinnon’s 2023 thesis, reference 62](https://doi.org/10.24124/2023/59417), is a lead outside the update window and requires a decision on non-journal material. Treat unmatched references as leads of unknown relevance.
+- A separate 2024–2026 Topic search tested five name variants drawn from Box 1 plus Dakelh from the paper. It returned four Web of Science records. Three overlapped the combined run. The [additional caribou study](https://doi.org/10.1139/facets-2023-0139) mentions Southern Dakelh. Verify its geographic and population connection before including it. The 653-term search remains unchanged.
+
+The exploratory query below omits the regional condition so the terms can be evaluated independently. Confirm spellings and community preferences before adopting terms for future searches.
+
+```text
+TS=("Binche Whut'en" OR "Lheidli T'enneh" OR "Nadleh Whut'en" OR "Takla Band" OR "Ts'il Kaz Koh" OR "Dakelh") AND PY=(2024-2026)
+```

@@ -4,6 +4,13 @@ const $ = (id) => document.getElementById(id),
     $(id).textContent = value;
   };
 const DATA = JSON.parse($("data").textContent);
+const profileFields = [
+  "theme",
+  "methods",
+  "populations",
+  "studyArea",
+  "suggestedTerm",
+];
 const plain = (x) => String(x ?? "").trim();
 const norm = (x) =>
   plain(x)
@@ -113,6 +120,8 @@ function standard(input, source = "") {
     caution: val("caution"),
     signal: val("signal"),
     language: val("language", "la"),
+    reference: val("reference"),
+    ...Object.fromEntries(profileFields.map((k) => [k, val(norm(k))])),
   };
   if (!entry.title && !ids(entry).length)
     throw Error(
@@ -285,6 +294,9 @@ function index(rows) {
   return { strong, title };
 }
 const library = index(base);
+const publicChanges = index(
+  (DATA.evidence?.additions || []).map((r) => standard(r)),
+);
 function match(r, idx) {
   const found = [...new Set(ids(r).flatMap((k) => idx.strong.get(k) || []))];
   const byTitle = idx.title.get(norm(r.title)) || [];
@@ -350,7 +362,7 @@ function collapse(rows) {
   return out;
 }
 const recordKey = (r) => ids(r)[0] || bib(r);
-function classify(rows, events, pilot) {
+function lastDecisions(events) {
   const latest = new Map();
   const owner = new Map();
   for (const e of events) {
@@ -377,23 +389,33 @@ function classify(rows, events, pilot) {
       ids(e).forEach((k) => owner.set(k, unique));
     }
   }
-  const prior = index([...latest.values()]);
+  return [...latest.values()];
+}
+function classify(rows, events, pilot) {
+  const prior = index(lastDecisions(events));
   const titles = new Map();
   for (const r of rows) append(titles, norm(r.title), r);
   return rows.map((r) => {
     const old = match(r, library),
+      newer = match(r, publicChanges),
       past = match(r, prior),
       action = past.row?.decision;
     let warning = old.warning || past.warning || "",
       group = "";
     if (byPortal.has(r.doi) || byPortal.has(norm(r.title)))
       warning += " Possible portal overlap. Check the archived title or DOI.";
+    if (newer.row || newer.warning)
+      warning +=
+        " Possible additional public Zotero entry. Confirm scope and identity before reuse.";
     if (titles.get(norm(r.title))?.length > 1)
       warning += " Repeated title in this run. Verify versions.";
     if (r.collision || (old.row && action === "exclude")) {
       group = "Check matches";
       warning += " Conflicting records or decisions. Check manually.";
-    } else if (past.warning || (old.warning && !action)) {
+    } else if (
+      past.warning ||
+      ((old.warning || newer.row || newer.warning) && !action)
+    ) {
       group = "Check matches";
     } else if (action === "include" || action === "exclude") group = "Decided";
     else if (action === "full text") group = "Full text";
@@ -523,7 +545,14 @@ function refresh(reset = false) {
     "heading",
     pilot
       ? "Search results · " + DATA.summary.start + " to " + DATA.summary.end
-      : "Imported search · " + num(incoming.length) + " records",
+      : (incoming === citedSources
+          ? "Parkes et al. · cited sources"
+          : incoming === publicAdditions
+            ? "Public Zotero · changes"
+            : "Imported search") +
+          " · " +
+          num(incoming.length) +
+          " records",
   );
   set(
     "run",
@@ -587,6 +616,9 @@ function render() {
             r.journal,
             r.ut,
             r.oa,
+            r.source,
+            r.prior?.studyArea,
+            r.prior?.theme,
             r.prior?.reason,
           ].join(" "),
         ).includes(query)),
@@ -655,6 +687,11 @@ function select(r) {
   );
   $("links").replaceChildren();
   for (const [title, href] of [
+    [
+      /^\d{1,3}$/.test(r.reference) && "Paper reference " + r.reference,
+      "https://journals.plos.org/water/article?id=10.1371/journal.pwat.0000263#pwat.0000263.ref" +
+        String(r.reference).padStart(3, "0"),
+    ],
     [validDoi(r.doi) && r.doi, "https://doi.org/" + r.doi],
     [r.oa && "OpenAlex", "https://openalex.org/" + r.oa],
     [
@@ -708,6 +745,8 @@ function select(r) {
       .join(" — "),
   );
   $("reason").value = "";
+  for (const field of profileFields)
+    $(field).value = prev?.[field] ?? r[field] ?? "";
   document.querySelectorAll("[data-action]").forEach((b) => {
     b.disabled =
       !recordKey(r) || r.collision || (!prev && b.dataset.action === "reopen");
@@ -725,8 +764,9 @@ function quote(x) {
   if (/^[=+\-@]/.test(y)) y = "'" + y;
   return '"' + y.replace(/"/g, '""') + '"';
 }
-function asCSV(records) {
-  const columns = [
+function asCSV(
+  records,
+  columns = [
     "title",
     "year",
     "wos_year",
@@ -750,13 +790,24 @@ function asCSV(records) {
     "stage",
     "date",
     "reason",
-  ];
+    "reference",
+    ...profileFields,
+  ],
+) {
   return (
     "\uFEFF" +
     [
       columns.join(","),
       ...records.map((r) =>
-        columns.map((k) => quote(r[k] ?? r.prior?.[k] ?? "")).join(","),
+        columns
+          .map((k) =>
+            quote(
+              profileFields.includes(k)
+                ? (r.prior?.[k] ?? r[k])
+                : (r[k] ?? r.prior?.[k]),
+            ),
+          )
+          .join(","),
       ),
     ].join("\r\n")
   );
@@ -784,6 +835,7 @@ function record(decision) {
   try {
     ev = validateEvent({
       ...r,
+      ...Object.fromEntries(profileFields.map((k) => [k, $(k).value.trim()])),
       decision,
       reviewer,
       reason,
@@ -1134,4 +1186,140 @@ if (server) {
   };
   progress();
 }
+const citedSources = (DATA.evidence?.citations || []).map((r) => standard(r));
+const publicAdditions = (DATA.evidence?.additions || []).map((r) =>
+  standard({
+    ...r,
+    source: "Public Zotero · " + r.key,
+    caution:
+      r.caution ||
+      "Compare the public library entry with the archive and the latest search.",
+  }),
+);
+const series = Object.entries(DATA.publication.annual).map(
+  ([year, published]) => {
+    const archive = base.filter((r) => r.year === year).length;
+    return { year, published, archive, difference: archive - published };
+  },
+);
+const scale = Math.max(...series.map((r) => r.archive), 1);
+for (const r of series) {
+  const bar = document.createElement("span");
+  bar.style.height = (100 * r.archive) / scale + "%";
+  bar.title =
+    r.year + " · archive " + r.archive + " / published " + r.published;
+  if (r.difference) bar.className = "diff";
+  $("trend").append(bar);
+}
+const gaps = series.filter((r) => r.difference);
+const totals = (field) => series.reduce((n, r) => n + r[field], 0);
+set(
+  "annualNote",
+  "1950–2023 · " +
+    totals("archive") +
+    " archive rows and " +
+    totals("published") +
+    " in Figure 5e. " +
+    base.filter((r) => r.year && r.year < "1950").length +
+    " earlier archive rows fall outside the figure.",
+);
+set(
+  "difference",
+  gaps.length
+    ? "Orange bars show differences. Archive / figure by year — " +
+        gaps
+          .map((r) => r.year + " (" + r.archive + " / " + r.published + ")")
+          .join(", ") +
+        ". Verify dates and duplicate versions."
+    : "All annual totals agree.",
+);
+$("getYears").onclick = () =>
+  download(
+    "nechako-years.csv",
+    asCSV(series, ["year", "archive", "published", "difference"]),
+    "text/csv;charset=utf-8",
+  );
+if (DATA.evidence) {
+  const e = DATA.evidence;
+  set(
+    "publicCheck",
+    e.checked.slice(0, 10) +
+      " UTC · " +
+      e.linked +
+      " archived rows matched out of " +
+      e.publicCount +
+      " public entries by title and year with compatible identifiers. " +
+      publicAdditions.length +
+      (publicAdditions.length === 1
+        ? " public entry needs checking."
+        : " public entries need checking.") +
+      (e.duplicateHints?.length
+        ? " Check possible duplicate records for " +
+          e.duplicateHints.map((d) => d.doi).join(", ") +
+          "."
+        : ""),
+  );
+  for (const [id, batch] of [
+    ["citations", citedSources],
+    ["changes", publicAdditions],
+  ]) {
+    $(id).hidden = !batch.length;
+    $(id).textContent += " (" + batch.length + ")";
+    $(id).onclick = () => {
+      incoming = batch;
+      pilot = false;
+      refresh(true);
+      $("study").open = false;
+      message(
+        id === "citations"
+          ? "Citations are leads. Verify the study area and source type. Correct incomplete metadata before reimporting records without a stable key."
+          : "Check these entries against the archive before recording any decision.",
+      );
+    };
+  }
+} else {
+  set(
+    "publicCheck",
+    "Use the evidence command in the operating guide to check the current public library and load all 125 cited sources.",
+  );
+}
+$("included").onclick = () => {
+  const latest = lastDecisions(events);
+  const accepted = classify(latest, events, false).filter(
+    (r) =>
+      r.group === "Decided" &&
+      r.decision === "include" &&
+      r.prior?.decision === "include",
+  );
+  if (!accepted.length) {
+    message("No confirmed inclusions are available to export.");
+    return;
+  }
+  const columns = [
+    "title",
+    "year",
+    "doi",
+    "ut",
+    "oa",
+    "eid",
+    "authors",
+    "journal",
+    "type",
+    "language",
+    "theme",
+    "methods",
+    "populations",
+    "studyArea",
+  ];
+  download(
+    "nechako-included-metadata.csv",
+    asCSV(accepted, columns),
+    "text/csv;charset=utf-8",
+  );
+  message(
+    num(accepted.length) +
+      " included records from all saved batches in this session. Verify metadata and locations before any upload.",
+  );
+};
+
 refresh(true);

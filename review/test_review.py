@@ -42,6 +42,22 @@ def run(browser, html, ris):
     )
     assert p.evaluate("rows.length===DATA.rows.length")
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.locator("#study summary").click()
+    assert p.locator("#trend span").count() == 74
+    if p.evaluate("!!DATA.evidence"):
+        p.click("#changes")
+        print("Public additions", stats())
+        p.click("#pilot")
+        p.locator("#study summary").click()
+        p.click("#citations")
+        print("Cited sources", stats())
+        assert p.evaluate("incoming.length") == 125
+        assert p.evaluate(
+            "incoming.some(r=>r.reference==='62' && r.doi==='10.24124/2023/59417')"
+        )
+        p.click("#pilot")
+    else:
+        p.locator("#study summary").click()
     if ris:
         p.locator("#file").set_input_files(ris)
         expect(p.locator("#pilot")).to_be_visible()
@@ -69,7 +85,15 @@ def run(browser, html, ris):
     assert stats()["To review"] == 3 and "reason" in p.inner_text("#msg")
     p.fill("#reason", "Synthetic test, outside the study area")
     p.click('[data-action="exclude"]')
+    p.locator("#profiling summary").click()
+    p.select_option("#theme", "Environment")
+    p.fill("#studyArea", "Example watershed")
+    p.fill("#populations", "Sample population")
+    p.fill("#methods", "Example methods")
+    p.fill("#suggestedTerm", "Private suggestion")
+    p.fill("#reason", "Confidential comment")
     p.click('[data-action="include"]')
+    assert p.input_value("#theme") == ""
     p.click('[data-action="full text"]')
     assert stats()["Full text"] == 1 and stats()["Decided"] == 2
     with p.expect_download() as download:
@@ -80,6 +104,23 @@ def run(browser, html, ris):
     p = open_page(390)
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     file("#ledger", "history.json", history)
+    p.locator("#study summary").click()
+    with p.expect_download() as download:
+        p.click("#included")
+    table = download.value.path().read_text()
+    assert "Example watershed" in table and "Environment" in table
+    assert "Example methods" in table and "Sample population" in table
+    assert not any(
+        s in table
+        for s in [
+            "Confidential comment",
+            "Offline test",
+            "Private suggestion",
+            "outside the study area",
+        ]
+    )
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.locator("#study summary").click()
     file(
         "#file",
         "added.csv",

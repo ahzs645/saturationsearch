@@ -207,6 +207,8 @@ def run(out, start, end, sources, reference=None, *, saved_oa=None, resume=False
     if reference:
         seed = json.loads(reference.read_text())
         oa.update(known=seed["known"], portal=seed["portal"])
+        if seed.get("evidence"):
+            oa["evidence"] = seed["evidence"]
     extra, manifest = [], []
     for name in NAMES:
         if name not in sources:
@@ -290,6 +292,8 @@ def run(out, start, end, sources, reference=None, *, saved_oa=None, resume=False
                 oa.update(rows=snapshot["rows"], summary=meta)
                 if not reference:
                     oa.update(known=snapshot["known"], portal=snapshot["portal"])
+                    if snapshot.get("evidence"):
+                        oa["evidence"] = snapshot["evidence"]
                 report["sources"][name] = dict(
                     status="complete", hits=hits, unique=len(oa["rows"])
                 )

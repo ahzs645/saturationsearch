@@ -26,6 +26,16 @@ python review/runner.py --out results/update --start 2024-01-01 --sources wos op
 
 Open `results/update/Nechako-review.html`. Add `scopus` to the source list on a host with Elsevier access. Use a fresh output directory per run. If you omit `--sources`, the runner selects OpenAlex, Crossref and licensed providers with configured keys. Check `run.json` before using a result. Failed searches exit with an error and never replace the active server queue.
 
+## Check the published method and public collection
+
+The [2024 PLOS Water study](https://doi.org/10.1371/journal.pwat.0000263) combined database searching with publications supplied by researchers. To compare a completed search against [public Zotero](https://www.zotero.org/groups/5510344/nechako_watershed_saturation_search_public/library) and inspect the paper's 125 cited sources, run the following read-only check.
+
+```sh
+python review/evidence.py --run results/update --out results/checked
+```
+
+Open `results/checked/Nechako-review.html` and expand **Published method and library checks**. The [operating guide](review/README.md) explains how to screen the additional sources and export metadata. The standalone download includes the Figure 5e comparison. Live comparison results and decision histories stay private.
+
 **Coverage matters.** Web of Science Starter restricts which fields can be queried. Use the All Fields worksheet in the institutional interface for a reference export. The API approximation is documented in [Methods and results](review/METHODS.md). Keep the original unfiltered exports for validation.
 
 ## Run privately on a server

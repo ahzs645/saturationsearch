@@ -282,11 +282,17 @@ def run(args):
         summary=summary,
         vocabulary=list(terms.items()),
     )
+    if seed and seed.get("evidence"):
+        data["evidence"] = seed["evidence"]
     write_bundle(out, data, manifest)
 
 
 def render(data, server=False):
-    data = dict(data, worksheet=queryfile())
+    data = dict(
+        data,
+        worksheet=queryfile(),
+        publication=json.loads((HERE / "figure5e.json").read_text()),
+    )
     private = HERE / "links.private.json"
     if private.is_file() and (server or data["summary"]):
         data["resources"] = json.loads(private.read_text())
@@ -322,10 +328,13 @@ def empty_data():
 
 
 def write_bundle(out, data, manifest):
-    known, portal, records = data["known"], data["portal"], data["rows"]
+    records = data["rows"]
     articles = ("article", "data-paper")
     (out / "reference.json").write_text(
-        json.dumps(dict(known=known, portal=portal), ensure_ascii=False)
+        json.dumps(
+            {k: data[k] for k in ("known", "portal", "evidence") if k in data},
+            ensure_ascii=False,
+        )
     )
     (out / "snapshot.json").write_text(json.dumps(data, ensure_ascii=False))
     (out / "WoS-search.txt").write_text(queryfile())

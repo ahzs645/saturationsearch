@@ -389,6 +389,66 @@
         font-size: 13px;
         margin: 4px 0 10px;
       }
+      #study {
+        margin: 0 0 16px;
+        border-left: 4px solid #227a69;
+      }
+      #study .controls {
+        margin-top: 12px;
+      }
+      #study summary {
+        color: #134841;
+      }
+      #studyGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin: 16px 0;
+      }
+      #studyGrid > div {
+        min-width: 0;
+      }
+      #trend {
+        display: flex;
+        align-items: end;
+        gap: 1px;
+        height: 85px;
+        border-bottom: 1px solid #83a89f;
+        margin: 12px 0 4px;
+      }
+      #trend span {
+        flex: 1;
+        min-width: 1px;
+        background: #248273;
+      }
+      #trend .diff {
+        background: #bb6b26;
+      }
+      #axis {
+        display: flex;
+        justify-content: space-between;
+        font-variant-numeric: tabular-nums;
+      }
+      #profiling {
+        margin: 0 0 10px;
+        background: #f4f7f3;
+      }
+      #profiling label {
+        display: block;
+        margin-top: 10px;
+      }
+      #profiling input,
+      #profiling select {
+        display: block;
+        width: 100%;
+        margin-top: 3px;
+      }
+      @media (max-width: 790px) {
+        #studyGrid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -423,6 +483,68 @@
           ><button id="reload" hidden>Open completed run</button>
         </div>
         <p role="status" id="progress"></p>
+      </details>
+      <details id="study">
+        <summary>
+          Published method and library checks · Parkes et al. (2024)
+        </summary>
+        <div id="studyGrid">
+          <div>
+            <b>Annual publications in the historical archive</b>
+            <div id="trend" aria-hidden="true"></div>
+            <div class="sub" id="axis">
+              <span>1950</span><span>1975</span><span>2000</span
+              ><span>2023</span>
+            </div>
+            <p id="annualNote"></p>
+            <p class="sub" id="difference"></p>
+            <button id="getYears">Download annual comparison</button>
+          </div>
+          <div>
+            <b>Check for work the database searches missed</b>
+            <p>
+              The team combined place searches with publications known to
+              researchers. Check citations and local suggestions separately.
+              Review new terms before changing the search.
+            </p>
+            <p id="publicCheck" class="sub"></p>
+            <div class="controls">
+              <button id="citations" hidden>Review cited sources</button>
+              <button id="changes" hidden>Check public additions</button>
+            </div>
+            <p class="sub">
+              A citation or Zotero entry alone does not establish eligibility.
+              Library checks use a dated snapshot.
+            </p>
+          </div>
+        </div>
+        <div class="controls">
+          <a
+            href="https://doi.org/10.1371/journal.pwat.0000263"
+            target="_blank"
+            rel="noreferrer"
+            >PLOS Water paper</a
+          >
+          <a
+            href="https://doi.org/10.1371/journal.pwat.0000263.s003"
+            target="_blank"
+            rel="noreferrer"
+            >Figure 5e data</a
+          >
+          <a
+            href="https://www.zotero.org/groups/5510344/nechako_watershed_saturation_search_public/library"
+            target="_blank"
+            rel="noreferrer"
+            >Public Zotero library</a
+          >
+          <a
+            href="https://nechakowatershed-portal.ca/"
+            target="_blank"
+            rel="noreferrer"
+            >Watershed portal</a
+          >
+          <button id="included">Export included metadata</button>
+        </div>
       </details>
       <section id="intro" hidden>
         <h2>Compare a new search with your library</h2>
@@ -505,6 +627,29 @@
               aria-label="Reason"
               placeholder="Reason or notes. Required to exclude."
             ></textarea>
+            <details id="profiling">
+              <summary>Study details for the portal · optional</summary>
+              <label
+                >Primary theme
+                <select id="theme">
+                  <option value="">Unassigned</option>
+                  <option>Environment</option>
+                  <option>Community</option>
+                  <option>Health</option>
+                </select>
+              </label>
+              <label>Methods<input id="methods" /></label>
+              <label>Populations<input id="populations" /></label>
+              <label
+                >Verified study area or public place name<input id="studyArea"
+              /></label>
+              <label>Suggested search term<input id="suggestedTerm" /></label>
+              <p class="sub">
+                Use public geographic descriptions only. Save with a screening
+                action. Check source metadata, permissions and portal holdings
+                before sharing.
+              </p>
+            </details>
             <div class="controls">
               <button data-action="include" class="main">Include</button
               ><button data-action="full text">Needs full text</button
